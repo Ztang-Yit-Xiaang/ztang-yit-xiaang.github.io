@@ -21,7 +21,7 @@ PyGRANSO uses autograd for objective and constraint gradients before forming the
 
 [Read the validation note](/blog/solver-validation-and-release-readiness/) · [Public reference branch](https://github.com/Ztang-Yit-Xiaang/PyGRANSO/tree/feature/torch-osqp-dense-reference)
 
-## Symposium poster
+## Final report and symposium poster
 Prepared for the Fall 2026 UROP Virtual Symposium, as a December 2026 research snapshot.
 
-[View the poster (PDF)](/files/torch-osqp/Torch_OSQP_UROP_poster.pdf) · [Video script](/files/torch-osqp/Video_script.md) · [Poster source (LaTeX)](/files/torch-osqp/poster_columns.tex)
+[Read the UROP final report (PDF)](/files/torch-osqp/UROP_Final_Report.pdf) · [View the poster (PDF)](/files/torch-osqp/Torch_OSQP_UROP_poster.pdf) · [Video script](/files/torch-osqp/Video_script.md) · [Poster source (LaTeX)](/files/torch-osqp/poster_columns.tex)
