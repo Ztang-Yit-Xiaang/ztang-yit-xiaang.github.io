@@ -7,7 +7,7 @@ import { ProjectTeaser } from "@/components/project-teaser";
 import type { PhotographyItem } from "@/data/resume";
 
 const summaries = [
-  "A dense PyTorch reference for QP subproblems, with explicit numerical contracts.",
+  "A line-by-line PyTorch translation of OSQP, checked bit for bit against C.",
   "Repairing a trip when conditions change, while keeping commitments visible.",
   "Spending a matrix–vector query budget between approximation and estimation.",
 ];
