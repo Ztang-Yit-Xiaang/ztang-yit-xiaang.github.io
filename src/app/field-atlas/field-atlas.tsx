@@ -24,7 +24,7 @@ const captions = [
 
 function ProjectFigure({ index }: { index: number }) {
   if (index === 0) return (
-    <svg viewBox="0 0 600 170" role="img" aria-label="Schematic: quadratic-program inputs pass through a dense KKT and LU reference route, then residual checks.">
+    <svg viewBox="0 0 600 170" role="img" aria-label="Schematic: quadratic-program inputs pass through a sparse KKT solve with AMD ordering and LDL factorization, then residual checks.">
       <defs><marker id="field-atlas-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10" className={styles.diagramLine} /></marker></defs>
       <g className={styles.diagramText}>
         <path d="M38 35H27V107H38M130 35H141V107H130" className={styles.diagramLine} />
@@ -32,12 +32,12 @@ function ProjectFigure({ index }: { index: number }) {
         <text x="52" y="95" className={styles.diagramSymbol}>A</text><text x="103" y="95" className={styles.diagramSymbol}>b</text>
         <path d="M158 73H214M396 73H449" className={styles.diagramLine} markerEnd="url(#field-atlas-arrow)" />
         <rect x="230" y="30" width="154" height="84" rx="2" className={styles.diagramBox} />
-        <text x="307" y="62" textAnchor="middle" className={styles.diagramHeading}>Dense KKT</text>
-        <text x="307" y="87" textAnchor="middle">LU factorization</text>
+        <text x="307" y="62" textAnchor="middle" className={styles.diagramHeading}>Sparse KKT</text>
+        <text x="307" y="87" textAnchor="middle">AMD + LDL</text>
         <text x="477" y="54" className={styles.diagramResidual}>rₚ</text><text x="528" y="54" className={styles.diagramResidual}>r𝒹</text>
         <path d="M471 72H555M471 94H539" className={styles.diagramLine} />
         <text x="82" y="146" textAnchor="middle">QP inputs</text>
-        <text x="307" y="146" textAnchor="middle">Reference route</text>
+        <text x="307" y="146" textAnchor="middle">Translated solve</text>
         <text x="516" y="146" textAnchor="middle">Residual checks</text>
       </g>
     </svg>
