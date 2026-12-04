@@ -115,13 +115,13 @@ export const resumeData = {
       ],
     },
     {
-      role: "Research Assistant — PyGRANSO Torch OSQP Adapter",
+      role: "Research Assistant — Torch-OSQP Translation for PyGRANSO",
       organization: "University of Minnesota (Supervisor: Ju Sun)",
       period: "Summer 2026 – Present",
       bullets: [
-        "Working on a dense Torch OSQP reference adapter for PyGRANSO QP subproblems, with explicit backend policy, fallback behavior, and validation evidence.",
-        "Translating operator-splitting update steps into PyTorch tensor operations with explicit numerical contracts.",
-        "Building implementation notes and experiments that connect numerical optimization routines with modern ML software tools.",
+        "Translating the OSQP C solver into PyTorch line by line for PyGRANSO QP subproblems, including its sparse LDL factorization and AMD ordering.",
+        "Validating the translation against C byte for byte in double precision: identical in every CPU comparison, and in most cases on GPU tensors.",
+        "Measuring where a GPU helps: about 0.4 of the C solve time on independent blocks with reused structure, and slower than C on new structures and sequential problems.",
       ],
     },
     {
@@ -184,12 +184,12 @@ export const resumeData = {
     {
         "title": "Torch-OSQP for PyGRANSO",
         "category": "Optimization",
-        "description": "Translating a quadratic-program solver into PyTorch, with explicit numerical contracts and comparisons against the original OSQP implementation.",
+        "description": "Translating the OSQP quadratic-program solver from C into PyTorch line by line, validated bit for bit against the original C implementation.",
         "link": "/portfolio/osqp-method-in-torch",
         "repository": "https://github.com/Ztang-Yit-Xiaang/PyGRANSO/tree/feature/torch-osqp-dense-reference",
         "status": "Active research",
-        "contribution": "Dense tensor implementation, source-fidelity audits, and numerical validation with Ju Sun.",
-        "evidence": "A working dense reference route; broader numerical acceptance and release remain open.",
+        "contribution": "Line-by-line translation including sparse LDL and AMD ordering, byte-for-byte validation against C, and GPU timing with Ju Sun.",
+        "evidence": "Identical to C in every CPU comparison; some GPU matrix-update cases and full PyGRANSO timing remain open.",
         "skills": [
             "Python",
             "PyTorch",
