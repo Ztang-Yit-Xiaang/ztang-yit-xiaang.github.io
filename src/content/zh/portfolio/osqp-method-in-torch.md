@@ -20,3 +20,8 @@ PyGRANSO 用於求解受限、非光滑最佳化問題。其內部的二次規�
 PyGRANSO 會先透過 autograd 計算目標函數與限制條件的梯度，再形成 QP。**OSQP 求解本身並不是可自動微分的層。**
 
 [閱讀驗證筆記](/blog/solver-validation-and-release-readiness/)・[公開參考分支](https://github.com/Ztang-Yit-Xiaang/PyGRANSO/tree/feature/torch-osqp-dense-reference)
+
+## 研討會海報
+為 2026 年秋季 UROP 線上研討會準備，內容為 2026 年 12 月的研究進度。
+
+[檢視海報（PDF）](/files/torch-osqp/Torch_OSQP_UROP_poster.pdf)・[影片講稿](/files/torch-osqp/Video_script.md)・[海報原始檔（LaTeX）](/files/torch-osqp/poster_columns.tex)

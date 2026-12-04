@@ -1,0 +1,193 @@
+\sbox{\columnOne}{\begin{minipage}[t]{\postercolwidth}\bodyfont
+\major{\textcolor{Gold}{1.} Objective}
+\textbf{Make a PyTorch translation of OSQP that can be trusted inside PyGRANSO.}
+PyGRANSO solves a quadratic program (QP) at every iteration and hands it to OSQP, a C solver that runs on the CPU. A translation into PyTorch keeps the whole computation in one framework and on one device.
+\[
+ \begin{aligned}
+  \underset{x}{\operatorname{minimize}}\quad &\tfrac12 x^{\mathsf T}Px+q^{\mathsf T}x\\[-2pt]
+  \text{subject to}\quad &l\leq Ax\leq u,\qquad P\succeq0 .
+ \end{aligned}
+\]
+\captiontext{Quadratic subproblems arise repeatedly in PyGRANSO's steering and stationarity calculations [1,2].}
+\vspace{11pt}
+\flowstyle
+\begin{center}
+\begin{tikzpicture}[x=1in,y=1in]
+ \node[flow,text width=7.75in,minimum height=.72in] (outer) at (0,0)
+   {Constrained nonlinear optimization\\\textbf{PyGRANSO outer iteration}};
+ \node[flow,text width=7.75in,minimum height=.72in,fill=Maroon,text=white] (qp) at (0,-1.18)
+   {Steering / stationarity QP\\\textbf{Torch-OSQP inner solve}};
+ \node[flow,text width=7.75in,minimum height=.72in,fill=PaleGold] (step) at (0,-2.36)
+   {Search direction and line search\\Updated outer iterate};
+ \draw[arr] (outer)--(qp);\draw[arr] (qp)--(step);
+\end{tikzpicture}
+\end{center}
+
+\major{\textcolor{Gold}{2.} Challenges}
+\begin{itemize}
+ \item \textbf{Reasonable answers are not evidence:} a translation can reach the same status in the same number of iterations and still compute different numbers.
+ \item \textbf{Agreement is not accuracy:} matching a reference shows the translation is faithful, not that the reference is correct.
+ \item \textbf{A GPU does not help every problem:} long chains of dependent operations and setup work limit what can run in parallel.
+\end{itemize}
+
+\major{\textcolor{Gold}{3.} Our Solution}
+\subhead{\textcolor{GoldInk}{3.1} A strict standard}
+\begin{itemize}
+ \item Translate a fixed revision of the OSQP C source \textbf{line by line}, including its sparse factorization and ordering routines [1,3].
+ \item Require double-precision results that are \textbf{identical to C in every binary digit}. Any difference then points to a specific line.
+ \item Treat agreement, accuracy, and speed as three separate questions, each with its own test.
+\end{itemize}
+\captiontext{Contribution: the translation and its validation. OSQP's algorithm and its linear-algebra routines remain prior work [1,3].}
+\end{minipage}}
+
+\sbox{\columnTwo}{\begin{minipage}[t]{\postercolwidth}\bodyfont
+\subhead{\textcolor{GoldInk}{3.2} Solver architecture}
+\flowstyle
+\begin{center}
+\begin{tikzpicture}[x=1in,y=1in]
+ \node[flow,text width=8.35in,minimum height=.72in] (in) at (4.5,0)
+   {QP tensors\\$P,\ q,\ A,\ l,\ u$};
+ \node[flow,text width=8.35in,minimum height=.72in,fill=PaleMaroon] (state) at (4.5,-1.15)
+   {Scaling, penalty $\rho$, and ADMM state};
+ \node[flow,text width=3.75in,minimum height=1.05in,fill=PaleGold] (dense) at (2.2,-2.55)
+   {\textbf{Ordering}\\translated AMD};
+ \node[flow,text width=3.75in,minimum height=1.05in,fill=Maroon,text=white] (sparse) at (6.8,-2.55)
+   {\textbf{Factorization}\\translated sparse LDL};
+ \node[flow,text width=8.35in,minimum height=.82in] (update) at (4.5,-4.02)
+   {Update $x,z,y$; project $z$ onto $[l,u]$\\Evaluate residuals and stopping conditions};
+ \node[flow,text width=8.35in,minimum height=.72in,fill=PaleGold] (out) at (4.5,-5.35)
+   {Return solution, status, and state};
+ \draw[arr] (in)--(state);
+ \draw[arr] (state.south)--++(0,-.2)-|(dense.north);
+ \draw[arr] (dense)--(sparse);
+ \draw[arr] (sparse.south)--++(0,-.2)-|(update.north);
+ \draw[arr] (update)--(out);
+\end{tikzpicture}
+\end{center}
+\captiontext{Every stage follows the corresponding C routine. An earlier version used a general dense solver in place of the ordering and factorization stages.}
+
+\subhead{\textcolor{GoldInk}{3.2.1} The KKT system}
+Each alternating direction method of multipliers (ADMM) step solves a symmetric indefinite system:
+\[
+ \underbrace{\begin{bmatrix}
+ P+\sigma I&A^{\mathsf T}\\ A&-R^{-1}
+ \end{bmatrix}}_{K}
+ \begin{bmatrix}\widetilde x\\ \nu\end{bmatrix}
+ =\begin{bmatrix}\sigma x-q\\ z-R^{-1}y\end{bmatrix},
+ \qquad R=\operatorname{diag}(\rho_i).
+\]
+\begin{center}
+\begin{tikzpicture}[x=1in,y=1in]
+ \fill[Maroon] (0,0) rectangle (4,1.1);
+ \fill[PaleGold] (4,0) rectangle (6.6,1.1);
+ \fill[PaleGold] (0,-.85) rectangle (4,0);
+ \fill[PaleMaroon] (4,-.85) rectangle (6.6,0);
+ \draw[Maroon,line width=1.5pt] (0,-.85) rectangle (6.6,1.1);
+ \draw[Rule] (4,-.85)--(4,1.1);\draw[Rule] (0,0)--(6.6,0);
+ \node[text=white] at (2,.55) {$P+\sigma I$};\node at (5.3,.55) {$A^{\mathsf T}$};
+ \node at (2,-.43) {$A$};\node at (5.3,-.43) {$-R^{-1}$};
+\end{tikzpicture}
+\end{center}
+\smalltext{The order in which the equations are eliminated decides every digit that follows, so the ordering routine is translated as faithfully as the factorization.}
+
+\subhead{\textcolor{GoldInk}{3.2.2} Running on a GPU}
+\begin{itemize}
+ \item Independent components of a problem are scheduled at the same time.
+ \item The operations of one ADMM iteration are fused into GPU kernels.
+ \item The integer loops of the setup phase are compiled.
+\end{itemize}
+\captiontext{The arithmetic keeps the order used by C, so the results stay identical.}
+\end{minipage}}
+
+\sbox{\columnThree}{\begin{minipage}[t]{\postercolwidth}\bodyfont
+\subhead{\textcolor{GoldInk}{3.3} Validation methodology}
+\textbf{Reference:} the original C OSQP at a fixed revision, built as a library. The C program and the translation receive identical QP inputs and settings, in double precision.
+
+\textbf{Comparison:} status, iteration count, and the numerical outputs, compared byte for byte. No tolerance is used.
+
+\subhead{\textcolor{GoldInk}{3.3.1} Agreement with C}
+\study{Test problems from the OSQP source, with polishing off and on}
+\vspace{7pt}
+{\fontsize{23}{28}\selectfont
+\begin{tabularx}{\linewidth}{@{}Xcc@{}}
+\toprule
+\textbf{\color{Maroon}Version}&\textbf{\color{Maroon}Status, iterations}&\textbf{\color{Maroon}Every digit}\\\midrule
+Earlier, dense solver, CPU&Same as C&Never\\
+Strict translation, CPU&Same as C&\textbf{Always}\\
+Strict translation, GPU tensors&Same as C&Most cases\\\bottomrule
+\end{tabularx}}
+\par\vspace{10pt}
+\captiontext{The GPU differences are the tests that replace the problem matrices between solves. On a problem that cannot be set up, the strict translation fails as C does; the earlier version returned an answer.}
+
+\subhead{\textcolor{GoldInk}{3.3.2} An accuracy case study}
+\study{One $2\times2$ linear system, condition number 2.62}
+\begin{center}
+\begin{tikzpicture}[x=1in,y=1in]
+ \draw[Ink,line width=1pt] (0,0)--(0,3.9);\draw[Ink,line width=1pt] (0,0)--(8.2,0);
+ \foreach \e/\y in {-18/0,-12/1.2,-6/2.4,0/3.6}{
+   \draw[Ink] (-.08,\y)--(0,\y);
+   \node[anchor=east,font=\fontsize{19}{22}\selectfont] at (-.12,\y) {$10^{\e}$};}
+ \draw[Ink,dashed] (0,3.6)--(8.2,3.6);
+ \fill[Gold] (.9,0) rectangle (2.3,3.44);
+ \fill[Maroon] (2.5,0) rectangle (3.9,3.44);
+ \fill[Gold] (4.9,0) rectangle (6.3,.37);
+ \fill[Maroon] (6.5,0) rectangle (7.9,.37);
+ \node[font=\fontsize{20}{23}\selectfont\bfseries] at (2.4,3.92) {16.7\% in both};
+ \node[font=\fontsize{20}{23}\selectfont\bfseries] at (6.4,.68) {$6.9\times10^{-17}$};
+ \node[font=\fontsize{20}{24}\selectfont,align=center] at (2.4,-.42) {Original order};
+ \node[font=\fontsize{20}{24}\selectfont,align=center] at (6.4,-.42) {Reordered};
+ \fill[Gold] (.2,4.45) rectangle ++(.28,.28);\node[anchor=west,font=\fontsize{19}{22}\selectfont] at (.55,4.59) {Original C};
+ \fill[Maroon] (3.0,4.45) rectangle ++(.28,.28);\node[anchor=west,font=\fontsize{19}{22}\selectfont] at (3.35,4.59) {Torch translation};
+ \node[rotate=90,font=\fontsize{20}{23}\selectfont] at (-1.25,1.9) {Relative error of the solution};
+\end{tikzpicture}
+\end{center}
+\captiontext{The C program and the translation agree in every digit, and both are wrong by 16.7\%. Solving the same equations in a different order brings the error down to rounding level. A single constructed example, not a rate of failure.}
+\end{minipage}}
+
+\sbox{\columnFour}{\begin{minipage}[t]{\postercolwidth}\bodyfont
+\major{\textcolor{Gold}{4.} Key Achievements}
+\study{Double precision, original C as reference}
+\vspace{6pt}
+{\fontsize{40}{44}\selectfont\bfseries\color{Maroon}Bit for bit}\quad every CPU comparison is identical to C\\[8pt]
+{\fontsize{34}{38}\selectfont\bfseries\color{Maroon}No failures}\quad in the automated test suite on the GPU node
+\vspace{11pt}
+
+\subhead{\textcolor{GoldInk}{4.1} Where the GPU helps}
+\study{Solve time relative to C on one CPU thread; one A40 GPU}
+\begin{center}
+\begin{tikzpicture}[x=1in,y=1in]
+ \draw[Ink,dashed,line width=1.2pt] (2.6,.25)--(2.6,-3.55);
+ \node[font=\fontsize{19}{22}\selectfont] at (2.6,-3.8) {C = 1};
+ \fill[Maroon] (0,0) rectangle (1.57,-.7);
+ \node[anchor=west,font=\fontsize{21}{24}\selectfont\bfseries,text=Maroon] at (2.75,-.35) {0.39 to 0.40};
+ \node[anchor=west,font=\fontsize{19}{22}\selectfont] at (5.0,-.35) {blocks, structure reused};
+ \fill[Gold] (0,-1.2) rectangle (4.17,-1.9);
+ \node[anchor=west,font=\fontsize{21}{24}\selectfont\bfseries,text=GoldInk] at (4.3,-1.55) {3.9 to 4.1};
+ \node[anchor=west,font=\fontsize{19}{22}\selectfont] at (6.25,-1.55) {blocks, new structure};
+ \fill[Grey] (0,-2.4) rectangle (5.66,-3.1);
+ \node[anchor=west,font=\fontsize{21}{24}\selectfont\bfseries,text=Grey] at (5.8,-2.75) {15};
+ \node[anchor=west,font=\fontsize{19}{22}\selectfont] at (6.45,-2.75) {sequential problem};
+\end{tikzpicture}
+\end{center}
+\captiontext{Logarithmic scale; left of the dashed line is faster than C. Blocks: 2,000 independent blocks. Sequential: QPLIB\_8845, whose operations form long dependent chains. The middle bar counts setup for a new structure against C setup plus solve.}
+
+\subhead{\textcolor{GoldInk}{4.2} Limits and next experiments}
+\begin{itemize}
+ \item Resolve the remaining GPU matrix-update differences.
+ \item Measure the complete PyGRANSO package on the QPs it actually produces. \textbf{The timings above describe the solver on its own.}
+ \item Reduce setup time for a new structure.
+ \item Compare with the GPU backend written by the OSQP authors [4].
+\end{itemize}
+
+\major{References}
+{\fontsize{20}{24}\selectfont
+[1] B. Stellato et al. \textit{OSQP: An Operator Splitting Solver for Quadratic Programs}. Math. Program. Comput. 12 (2020). \href{https://doi.org/10.1007/s12532-020-00179-2}{doi:10.1007/s12532-020-00179-2}.
+
+[2] B. Liang, T. Mitchell, J. Sun. \textit{PyGRANSO / NCVX documentation}. \href{https://ncvx.org}{ncvx.org}.
+
+[3] P. Amestoy, T. Davis, I. Duff. \textit{Algorithm 837: AMD}. ACM Trans. Math. Softw. 30(3) (2004).
+
+[4] M. Schubiger, G. Banjac, J. Lygeros. \textit{GPU Acceleration of ADMM for Large-Scale Quadratic Programming}. J. Parallel Distrib. Comput. 144 (2020).
+
+\par}
+\end{minipage}}
