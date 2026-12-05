@@ -1,4 +1,5 @@
 \sbox{\columnOne}{\begin{minipage}[t]{\postercolwidth}\bodyfont
+\def\colgap{\par\vspace{4.6pt}}% spacing that evens out the column bottoms
 \major{\textcolor{Gold}{1.} Objective}
 \textbf{Make a PyTorch translation of OSQP that can be trusted inside PyGRANSO.}
 PyGRANSO solves a quadratic program (QP) at every iteration and hands it to OSQP, a C solver that runs on the CPU. A translation into PyTorch keeps the whole computation in one framework and on one device.
@@ -23,6 +24,7 @@ PyGRANSO solves a quadratic program (QP) at every iteration and hands it to OSQP
 \end{tikzpicture}
 \end{center}
 
+\colgap
 \major{\textcolor{Gold}{2.} Challenges}
 \begin{itemize}
  \item \textbf{Reasonable answers are not evidence:} a translation can reach the same status in the same number of iterations and still compute different numbers.
@@ -30,6 +32,7 @@ PyGRANSO solves a quadratic program (QP) at every iteration and hands it to OSQP
  \item \textbf{A GPU does not help every problem:} long chains of dependent operations and setup work limit what can run in parallel.
 \end{itemize}
 
+\colgap
 \major{\textcolor{Gold}{3.} Our Solution}
 \subhead{\textcolor{GoldInk}{3.1} A strict standard}
 \begin{itemize}
@@ -41,6 +44,7 @@ PyGRANSO solves a quadratic program (QP) at every iteration and hands it to OSQP
 \end{minipage}}
 
 \sbox{\columnTwo}{\begin{minipage}[t]{\postercolwidth}\bodyfont
+\def\colgap{\par\vspace{18.8pt}}% spacing that evens out the column bottoms
 \subhead{\textcolor{GoldInk}{3.2} Solver architecture}
 \flowstyle
 \begin{center}
@@ -66,6 +70,7 @@ PyGRANSO solves a quadratic program (QP) at every iteration and hands it to OSQP
 \end{center}
 \captiontext{Every stage follows the corresponding C routine. An earlier version used a general dense solver in place of the ordering and factorization stages.}
 
+\colgap
 \subhead{\textcolor{GoldInk}{3.2.1} The KKT system}
 Each alternating direction method of multipliers (ADMM) step solves a symmetric indefinite system:
 \[
@@ -90,6 +95,7 @@ Each alternating direction method of multipliers (ADMM) step solves a symmetric 
 \end{center}
 \smalltext{The order in which the equations are eliminated decides every digit that follows, so the ordering routine is translated as faithfully as the factorization.}
 
+\colgap
 \subhead{\textcolor{GoldInk}{3.2.2} Running on a GPU}
 \begin{itemize}
  \item Independent components of a problem are scheduled at the same time.
@@ -100,15 +106,17 @@ Each alternating direction method of multipliers (ADMM) step solves a symmetric 
 \end{minipage}}
 
 \sbox{\columnThree}{\begin{minipage}[t]{\postercolwidth}\bodyfont
+\def\colgap{\par\vspace{62.4pt}}% spacing that evens out the column bottoms
 \subhead{\textcolor{GoldInk}{3.3} Validation methodology}
 \textbf{Reference:} the original C OSQP at a fixed revision, built as a library. The C program and the translation receive identical QP inputs and settings, in double precision.
 
 \textbf{Comparison:} status, iteration count, and the numerical outputs, compared byte for byte. No tolerance is used.
 
+\colgap
 \subhead{\textcolor{GoldInk}{3.3.1} Agreement with C}
 \study{Test problems from the OSQP source, with polishing off and on}
 \vspace{7pt}
-{\fontsize{23}{28}\selectfont
+{\fontsize{25}{31}\selectfont\renewcommand{\arraystretch}{1.5}
 \begin{tabularx}{\linewidth}{@{}Xcc@{}}
 \toprule
 \textbf{\color{Maroon}Version}&\textbf{\color{Maroon}Status, iterations}&\textbf{\color{Maroon}Every digit}\\\midrule
@@ -119,32 +127,40 @@ Strict translation, GPU tensors&Same as C&Most cases\\\bottomrule
 \par\vspace{10pt}
 \captiontext{The GPU differences are the tests that replace the problem matrices between solves. On a problem that cannot be set up, the strict translation fails as C does; the earlier version returned an answer.}
 
+\colgap
 \subhead{\textcolor{GoldInk}{3.3.2} An accuracy case study}
 \study{One $2\times2$ linear system, condition number 2.62}
 \begin{center}
-\begin{tikzpicture}[x=1in,y=1in]
- \draw[Ink,line width=1pt] (0,0)--(0,3.9);\draw[Ink,line width=1pt] (0,0)--(8.2,0);
- \foreach \e/\y in {-18/0,-12/1.2,-6/2.4,0/3.6}{
+\begin{tikzpicture}[x=1in,y=1.2in]
+ % Logarithmic axis: 0.24 in per decade (y unit is 1.2 in), y = 3.6 + 0.2 log10(value).
+ \foreach \e/\y in {-18/0,-15/.6,-12/1.2,-9/1.8,-6/2.4,-3/3.0,0/3.6}{
+   \draw[Rule,line width=.7pt] (0,\y)--(8.1,\y);
    \draw[Ink] (-.08,\y)--(0,\y);
-   \node[anchor=east,font=\fontsize{19}{22}\selectfont] at (-.12,\y) {$10^{\e}$};}
- \draw[Ink,dashed] (0,3.6)--(8.2,3.6);
- \fill[Gold] (.9,0) rectangle (2.3,3.44);
- \fill[Maroon] (2.5,0) rectangle (3.9,3.44);
- \fill[Gold] (4.9,0) rectangle (6.3,.37);
- \fill[Maroon] (6.5,0) rectangle (7.9,.37);
- \node[font=\fontsize{20}{23}\selectfont\bfseries] at (2.4,3.92) {16.7\% in both};
- \node[font=\fontsize{20}{23}\selectfont\bfseries] at (6.4,.68) {$6.9\times10^{-17}$};
- \node[font=\fontsize{20}{24}\selectfont,align=center] at (2.4,-.42) {Original order};
- \node[font=\fontsize{20}{24}\selectfont,align=center] at (6.4,-.42) {Reordered};
- \fill[Gold] (.2,4.45) rectangle ++(.28,.28);\node[anchor=west,font=\fontsize{19}{22}\selectfont] at (.55,4.59) {Original C};
- \fill[Maroon] (3.0,4.45) rectangle ++(.28,.28);\node[anchor=west,font=\fontsize{19}{22}\selectfont] at (3.35,4.59) {Torch translation};
- \node[rotate=90,font=\fontsize{20}{23}\selectfont] at (-1.25,1.9) {Relative error of the solution};
+   \node[anchor=east,font=\fontsize{20}{23}\selectfont] at (-.12,\y) {$10^{\e}$};}
+ \draw[Ink,line width=1pt] (0,0)--(0,3.85);\draw[Ink,line width=1pt] (0,0)--(8.1,0);
+ % Reference: double-precision machine epsilon, 2.2e-16.
+ \draw[Grey,dashed,line width=1.3pt] (0,.468)--(8.1,.468);
+ \node[anchor=south west,text=Grey,font=\fontsize{20}{23}\selectfont] at (.15,.5) {Double-precision rounding, $2.2\times10^{-16}$};
+ % One marker per program; they coincide because the outputs are identical.
+ \foreach \x/\y in {2.2/3.445,6.0/.368}{
+   \fill[Gold,draw=GoldInk,line width=1.6pt] (\x,\y) circle[radius=.21in];
+   \fill[Maroon] (\x,\y) circle[radius=.095in];}
+ \node[anchor=west,font=\fontsize{22}{25}\selectfont\bfseries] at (2.55,3.445) {16.7\% error, both programs};
+ \node[anchor=south,font=\fontsize{22}{25}\selectfont\bfseries] at (6.0,.6) {$6.9\times10^{-17}$};
+ \node[font=\fontsize{21}{24}\selectfont,align=center] at (2.2,-.36) {Original order};
+ \node[font=\fontsize{21}{24}\selectfont,align=center] at (6.0,-.36) {Reordered};
+ \fill[Gold,draw=GoldInk,line width=1.6pt] (.4,4.3) circle[radius=.17in];
+ \node[anchor=west,font=\fontsize{20}{23}\selectfont] at (.7,4.3) {Original C};
+ \fill[Maroon] (3.3,4.3) circle[radius=.095in];
+ \node[anchor=west,font=\fontsize{20}{23}\selectfont] at (3.55,4.3) {Torch translation};
+ \node[rotate=90,font=\fontsize{21}{24}\selectfont] at (-1.12,1.8) {Relative error of the solution};
 \end{tikzpicture}
 \end{center}
-\captiontext{The C program and the translation agree in every digit, and both are wrong by 16.7\%. Solving the same equations in a different order brings the error down to rounding level. A single constructed example, not a rate of failure.}
+\captiontext{The two markers coincide at each point: the C program and the translation agree in every digit, and both are wrong by 16.7\%. Solving the same equations in a different order brings the error below rounding level. A single constructed example, not a rate of failure.}
 \end{minipage}}
 
 \sbox{\columnFour}{\begin{minipage}[t]{\postercolwidth}\bodyfont
+\def\colgap{\par\vspace{16.4pt}}% spacing that evens out the column bottoms
 \major{\textcolor{Gold}{4.} Key Achievements}
 \study{Double precision, original C as reference}
 \vspace{6pt}
@@ -152,25 +168,36 @@ Strict translation, GPU tensors&Same as C&Most cases\\\bottomrule
 {\fontsize{34}{38}\selectfont\bfseries\color{Maroon}No failures}\quad in the automated test suite on the GPU node
 \vspace{11pt}
 
+\colgap
 \subhead{\textcolor{GoldInk}{4.1} Where the GPU helps}
 \study{Solve time relative to C on one CPU thread; one A40 GPU}
 \begin{center}
 \begin{tikzpicture}[x=1in,y=1in]
- \draw[Ink,dashed,line width=1.2pt] (2.6,.25)--(2.6,-3.55);
- \node[font=\fontsize{19}{22}\selectfont] at (2.6,-3.8) {C = 1};
- \fill[Maroon] (0,0) rectangle (1.57,-.7);
- \node[anchor=west,font=\fontsize{21}{24}\selectfont\bfseries,text=Maroon] at (2.75,-.35) {0.39 to 0.40};
- \node[anchor=west,font=\fontsize{19}{22}\selectfont] at (5.0,-.35) {blocks, structure reused};
- \fill[Gold] (0,-1.2) rectangle (4.17,-1.9);
- \node[anchor=west,font=\fontsize{21}{24}\selectfont\bfseries,text=GoldInk] at (4.3,-1.55) {3.9 to 4.1};
- \node[anchor=west,font=\fontsize{19}{22}\selectfont] at (6.25,-1.55) {blocks, new structure};
- \fill[Grey] (0,-2.4) rectangle (5.66,-3.1);
- \node[anchor=west,font=\fontsize{21}{24}\selectfont\bfseries,text=Grey] at (5.8,-2.75) {15};
- \node[anchor=west,font=\fontsize{19}{22}\selectfont] at (6.45,-2.75) {sequential problem};
+ % Logarithmic axis: 3.1 in per decade, x = 5.167 + 3.1 log10(ratio). Bars start at C = 1.
+ \foreach \v/\x in {0.25/3.301,0.5/4.234,2/6.100,4/7.033,8/7.966,16/8.900}{
+   \draw[Rule,line width=.7pt] (\x,.12)--(\x,-2.95);
+   \draw[Ink] (\x,-2.95)--(\x,-3.03);
+   \node[anchor=north,font=\fontsize{20}{23}\selectfont] at (\x,-3.08) {\v};}
+ \draw[Ink,line width=1pt] (3.0,-2.95)--(9.06,-2.95);
+ \fill[Maroon] (3.916,0) rectangle (5.167,-.7);
+ \fill[Maroon] (5.167,-1.05) rectangle (7.033,-1.75);
+ \fill[Maroon] (5.167,-2.1) rectangle (8.813,-2.8);
+ \draw[Ink,line width=2.2pt] (5.167,.12)--(5.167,-3.03);
+ \node[anchor=north,font=\fontsize{20}{23}\selectfont\bfseries] at (5.167,-3.08) {1};
+ \node[anchor=south east,text=Grey,font=\fontsize{20}{23}\selectfont] at (5.04,.18) {$\leftarrow$ faster than C};
+ \node[anchor=south west,text=Grey,font=\fontsize{20}{23}\selectfont] at (5.29,.18) {slower than C $\rightarrow$};
+ \node[anchor=west,font=\fontsize{22}{25}\selectfont\bfseries,text=Maroon] at (5.32,-.35) {0.39 to 0.40};
+ \node[anchor=west,font=\fontsize{22}{25}\selectfont\bfseries,text=Maroon] at (7.17,-1.4) {3.9 to 4.1};
+ \node[anchor=east,font=\fontsize{22}{25}\selectfont\bfseries,text=white] at (8.66,-2.45) {15};
+ \node[anchor=east,align=right,font=\fontsize{20}{23}\selectfont] at (2.85,-.35) {Independent blocks,\\structure reused};
+ \node[anchor=east,align=right,font=\fontsize{20}{23}\selectfont] at (2.85,-1.4) {Independent blocks,\\new structure};
+ \node[anchor=east,align=right,font=\fontsize{20}{23}\selectfont] at (2.85,-2.45) {Sequential\\problem};
+ \node[font=\fontsize{20}{23}\selectfont] at (6.12,-3.78) {Time relative to C (C = 1, logarithmic scale)};
 \end{tikzpicture}
 \end{center}
-\captiontext{Logarithmic scale; left of the dashed line is faster than C. Blocks: 2,000 independent blocks. Sequential: QPLIB\_8845, whose operations form long dependent chains. The middle bar counts setup for a new structure against C setup plus solve.}
+\captiontext{Every bar starts at C = 1, so a bar to the left is faster than C and a bar to the right is slower. Blocks: 2,000 independent blocks. Sequential: QPLIB\_8845, whose operations form long dependent chains. The middle bar counts setup for a new structure against C setup plus solve.}
 
+\colgap
 \subhead{\textcolor{GoldInk}{4.2} Limits and next experiments}
 \begin{itemize}
  \item Resolve the remaining GPU matrix-update differences.
@@ -179,6 +206,7 @@ Strict translation, GPU tensors&Same as C&Most cases\\\bottomrule
  \item Compare with the GPU backend written by the OSQP authors [4].
 \end{itemize}
 
+\colgap
 \major{References}
 {\fontsize{20}{24}\selectfont
 [1] B. Stellato et al. \textit{OSQP: An Operator Splitting Solver for Quadratic Programs}. Math. Program. Comput. 12 (2020). \href{https://doi.org/10.1007/s12532-020-00179-2}{doi:10.1007/s12532-020-00179-2}.
