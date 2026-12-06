@@ -1772,7 +1772,7 @@
 }
 .unified-grid {
   display: grid;
-  grid-template-columns: minmax(0,.82fr) minmax(0,1.5fr);
+  grid-template-columns: minmax(0,.95fr) minmax(0,1.4fr);
   gap: 48px;
   align-items: start;
   padding-block: 30px 32px
@@ -1797,7 +1797,7 @@
   align-self: auto
 }
 .unified-person .portrait-frame {
-  height: 345px;
+  height: 330px;
   border-radius: 3px 54px 3px 3px
 }
 .unified-person .portrait img {

@@ -44,16 +44,16 @@ const resumeData=getResumeData(locale);
             <li className="record-entry" key={entry.role + entry.organization}>
               <div className="record-entry-head"><h3>{entry.role}</h3><span className="record-date">{t(locale,entry.period)}</span></div>
               <p className="record-organization">{entry.organization}</p>
-              <ul className="record-bullets">{entry.bullets.slice(0, preview ? 1 : undefined).map(bullet => <li key={bullet}>{bullet}</li>)}</ul>
+              {!preview && <ul className="record-bullets">{entry.bullets.map(bullet => <li key={bullet}>{bullet}</li>)}</ul>}
             </li>)}</ol>
-          {preview && <div className="record-more"><Link className="text-link" href={localePath(locale,"/academic/#research")}>{t(locale,"All research experience")}<span aria-hidden="true">↗</span></Link></div>}
         </section>
       </div>
-      <section className="record-milestones" aria-labelledby="record-milestones">
+      {/* The home opening stays a summary; milestones and details live on the Academic page. */}
+      {!preview && <section className="record-milestones" aria-labelledby="record-milestones">
         <h2 className="record-heading" id="record-milestones">{t(locale,"Highlights & Milestones")}{locale==="en"&&<span lang="zh-Hant">/ 歷程里程碑</span>}</h2>
         <div className="milestone-grid">{milestones.map(item =>
           <article className="milestone-item" key={item.text}><time>{item.year}</time><p>{t(locale,item.text)}</p></article>)}</div>
-      </section>
+      </section>}
       {preview && <div className="record-more"><Link className="text-link" href={localePath(locale,"/academic/")}>{t(locale,"Full academic record & CV")}<span aria-hidden="true">↗</span></Link></div>}
     </div>
   );
