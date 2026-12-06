@@ -32,7 +32,7 @@ function DescentStill() {
   </svg>;
 }
 
-function Poster({ slug, zh }: { slug: string; zh: boolean }) {
+export function Poster({ slug, zh }: { slug: string; zh: boolean }) {
   const still = stills[slug];
   if (still) return <Image src={still.src} alt="" width={900} height={480} sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw" style={{ objectPosition: still.position }} />;
   const entry = catalog.find(item => item.slug === slug);

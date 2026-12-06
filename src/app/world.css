@@ -3993,3 +3993,29 @@
   .world .academic-page-title p:last-child { margin-top: 20px; }
   .world .academic-page { padding-top: 36px; }
 }
+/* Home selected work: three tiles; one at a time opens into the full row with its live preview. */
+.world .home-gallery { padding-top: 0; }
+.world .home-gallery > .project-row { grid-column: 1 / -1; scroll-margin-block: 24px; animation: work-open 240ms var(--motion-settle) backwards; }
+.world .home-card-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin-top: 16px; color: var(--muted); font: 12px/1.6 var(--mono); }
+.world .home-card-top span:first-child { color: var(--red); }
+.world .home-card h3 { font: 420 26px/1.15 var(--serif); letter-spacing: -.02em; margin: 10px 0 9px; text-wrap: balance; }
+.world .project-meta .work-close { margin: 4px 0 0; }
+@media(max-width:1150px) { .world .project-meta .work-close { margin: 0 0 0 22px; } }
+.world .work:has(.home-gallery) .section-head { margin-bottom: 32px; }
+.world .work:has(.home-gallery) .work-links { margin-top: 30px; }
+@media (prefers-reduced-motion: reduce) { .world .home-gallery > .project-row { animation: none; } }
+/* Home "Beyond": shorter photographs and a wider language note, so the section fits well under one screen. */
+@media(min-width:1151px) {
+  .world .beyond { padding-block: 58px 60px; }
+  .world .beyond-head, .world .beyond-grid { grid-template-columns: minmax(0,1fr) 420px; gap: 56px; }
+  .world .beyond-head { margin-bottom: 28px; }
+  .world .beyond-head h2 { font-size: 60px; }
+  .world .photo-card.large { height: 350px; }
+  .world .photo-card.small { height: 270px; margin-bottom: 38px; }
+  .world .culture { padding-top: 6px; }
+  .world .culture .kicker { margin-bottom: 16px; }
+  .world .culture h3 { font-size: 36px; max-width: none; }
+  .world .culture > p { max-width: none; margin-top: 14px; }
+  .world .dialect-line { margin-top: 18px; padding-block: 14px; }
+  .world .culture .text-link { margin-top: 8px; }
+}

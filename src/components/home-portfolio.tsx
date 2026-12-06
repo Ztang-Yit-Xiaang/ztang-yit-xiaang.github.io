@@ -4,13 +4,8 @@ import Link from "next/link";
 import { MotionPortrait } from "@/components/motion-portrait";
 import { AcademicRecord } from "@/components/academic-record";
 import { ProjectTeaser } from "@/components/project-teaser";
+import { HomeProjects } from "@/components/home-projects";
 import type { PhotographyItem } from "@/data/resume";
-
-const summaries = [
-  "A line-by-line PyTorch translation of OSQP, checked bit for bit against C.",
-  "Repairing a trip when conditions change, while keeping commitments visible.",
-  "Spending a matrix–vector query budget between approximation and estimation.",
-];
 
 function PhotoTeaser({ photo, small = false, locale = "en" }: { photo: PhotographyItem; small?: boolean; locale?: Locale }) {
   return <Link className={`photo-card ${small ? "small" : "large"}`} href={localePath(locale,"/photography/")} aria-label={t(locale,`Open Photography: ${photo.title}`)}>
@@ -44,12 +39,7 @@ const photos=resumeData.photography as PhotographyItem[];
     </section>
     <section className="world-wrap work" aria-labelledby="work-title">
       <header className="section-head"><div><p className="kicker red">{t(locale,"01 / Selected work")}</p><h2 id="work-title">{t(locale,"Questions I’m working on.")}</h2></div><p className="head-note">{t(locale,"Mathematical ideas, working software, and a clear account of what the evidence supports.")}</p></header>
-      {resumeData.projects.slice(0, 3).map((project, i) => <article className="project-row" key={project.link}>
-        <span className="project-no">{String(i + 1).padStart(2, "0")}</span>
-        <div className="project-copy"><h3><Link href={localePath(locale,project.link + "/")}>{project.title}</Link></h3><p>{t(locale,summaries[i])}</p></div>
-        <ProjectTeaser slug={project.link.split("/").at(-1)!} locale={locale} compact />
-        <div className="project-meta"><div className="project-status">{project.status}</div><p>{project.evidence}</p><Link className="text-link" href={localePath(locale,project.link + "/")}>{t(locale,"Read the case study")}<span aria-hidden="true">↗</span></Link></div>
-      </article>)}
+      <HomeProjects locale={locale} />
       <div className="work-links"><Link className="text-link" href={localePath(locale,"/work/")}>{t(locale,"Explore all research & projects")}<span className="arrow" aria-hidden="true">↗</span></Link><p className="experiment">{t(locale,"A small mathematical detour:")}<Link href={localePath(locale,"/work/optimization-playground/")}>{t(locale,"the optimization playground ↗")}</Link></p></div>
     </section>
     <section className="world-wrap home-play-preview" aria-labelledby="home-play-title">
@@ -59,7 +49,7 @@ const photos=resumeData.photography as PhotographyItem[];
     <section className="beyond" aria-labelledby="beyond-title"><div className="world-wrap">
       <header className="beyond-head"><div><p className="kicker red">{t(locale,"02 / Beyond the equations")}</p><h2 id="beyond-title">{t(locale,"There’s more than one")}<br />{t(locale,"way to see.")}</h2></div><p className="head-note">{t(locale,"Photographs, language, and the places that give this portfolio a personal point of view.")}</p></header>
       <div className="beyond-grid"><div><div className="photo-spread"><PhotoTeaser locale={locale} photo={photos.find(p => p.featured)!} /><PhotoTeaser locale={locale} photo={photos.find(p => p.thumbnail.includes("xiwan-sunrise"))!} small /></div><div className="photo-foot"><p>{t(locale,"Places & people / A visual journal")}</p><Link className="text-link" href={localePath(locale,"/photography/")}>{t(locale,"Step into Photography")}<span className="arrow" aria-hidden="true">↗</span></Link></div></div>
-        <aside className="culture"><p className="kicker">{t(locale,"A note from my own language")}</p><h3>{t(locale,"Wenzhounese roots.")}<br />{t(locale,"A living language.")}</h3><p>{t(locale,"Language is part of everyday life. My Wenzhounese and Rui’anese input tools bring local expression to the Rime input engine.")}</p><div className="dialect-line"><strong lang="zh-Hant">飯吃爻罷未？</strong><span>{t(locale,"vo chi o baa mei   /   Have you eaten?")}</span></div><Link className="text-link" href={localePath(locale,"/beyond/#language-culture")}>{t(locale,"Come say it in Wenzhounese")}<span aria-hidden="true">↗</span></Link><p className="food-note"><span aria-hidden="true">🍚</span><span>{t(locale,"A little food surprise awaits.")}<br />{t(locale,"Different tastes by day and by night.")}</span></p></aside>
+        <aside className="culture"><p className="kicker">{t(locale,"A note from my own language")}</p><h3>{t(locale,"Wenzhounese roots.")}<br />{t(locale,"A living language.")}</h3><p>{t(locale,"Language is part of everyday life. My Wenzhounese and Rui’anese input tools bring local expression to the Rime input engine.")}</p><div className="dialect-line"><strong lang="zh-Hant">飯吃爻罷未？</strong><span>{t(locale,"vo chi o baa mei   /   Have you eaten?")}</span></div><Link className="text-link" href={localePath(locale,"/beyond/#language-culture")}>{t(locale,"Come say it in Wenzhounese")}<span aria-hidden="true">↗</span></Link></aside>
       </div>
     </div></section>
     <section className="world-wrap notebook" aria-label={t(locale,"Notes and contact")}>
