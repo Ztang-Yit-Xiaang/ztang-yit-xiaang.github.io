@@ -569,5 +569,17 @@
   "Magnetic sensing": "磁場感測",
   "Notebooks, data, and original report figures are available. Reconstructed fan votes remain latent estimates, not observed ground truth.": "已提供筆記本、資料與原始報告圖表。重建的粉絲票數仍為潛在變數估計，而非觀測真值。",
   "The playground uses fixed-step dynamics and editable obstacles. Its recordings show the browser adaptation; original-runtime parity is not established.": "遊樂場使用固定時間步長與可編輯障礙物。錄影呈現瀏覽器改寫版本；未確認與原始執行環境完全一致。",
-  "Public skill, formal examples, and checker source are available. Browsing the project preview runs no agent or Lean process.": "已公開技能、形式化範例與檢查器原始碼。瀏覽專案預覽不會執行代理或 Lean 程序。"
+  "Public skill, formal examples, and checker source are available. Browsing the project preview runs no agent or Lean process.": "已公開技能、形式化範例與檢查器原始碼。瀏覽專案預覽不會執行代理或 Lean 程序。",
+  "· open a preview to play with it": "・開啟預覽即可動手操作",
+  "Open the interactive preview": "開啟互動預覽",
+  "Play with it": "動手玩玩",
+  "Open preview": "開啟預覽",
+  "Close preview": "關閉預覽",
+  "On this page": "本頁內容",
+  "Previous": "上一篇",
+  "Next": "下一篇",
+  "More projects": "更多專案",
+  "More notes": "更多隨筆",
+  "Show details": "顯示細節",
+  "Hide details": "收合細節"
 }
