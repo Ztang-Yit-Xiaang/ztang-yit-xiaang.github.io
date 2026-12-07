@@ -43,14 +43,14 @@ export function LiveStatus({locale="en"}:{locale?:Locale}) {
 
       <span className="text-zinc-300 dark:text-slate-700 hidden sm:inline">•</span>
 
-      <span className="flex items-center gap-1 text-[11px] text-zinc-500 dark:text-slate-400">
+      <span className="flex items-center gap-1 text-xs text-zinc-500 dark:text-slate-400">
         <MapPin className="h-3 w-3 text-cinnabar" />
         <span>{t(locale,"Minneapolis, MN")}</span>
       </span>
 
       <span className="text-zinc-300 dark:text-slate-700 hidden sm:inline">•</span>
 
-      <span className="flex items-center gap-1 text-[11px] font-mono text-zinc-500 dark:text-slate-400 min-w-[76px]">
+      <span className="flex items-center gap-1 text-xs font-mono text-zinc-500 dark:text-slate-400 min-w-[76px]">
         <Clock className="h-3 w-3 text-indigo-500" />
         <span>{timeString || t(locale,"Central Time")}</span>
       </span>

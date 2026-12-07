@@ -4023,3 +4023,23 @@
 .world .home-play-preview { grid-template-columns: minmax(0,1fr) minmax(0,460px); gap: 40px; padding-block: 22px; }
 .world .home-play-preview .project-teaser.compact { margin: 0; }
 @media(max-width:700px) { .world .home-play-preview { grid-template-columns: 1fr; gap: 14px; padding-block: 26px; } }
+
+/* Phone pass: no text under 12px, project cards become compact rows, research details open on tap. */
+.world .record-details-toggle { display: none; }
+@media(max-width:700px) {
+  .world :is(.kicker,.record-date,.person-foot,.person-foot a,.photo-foot p,.culture-visit small,.note-row time,.portrait figcaption span,.home-motion-controls button,.footer span,.footer nav a) { font-size: 12px !important; }
+  .world .work-gallery { gap: 26px; }
+  .world .work-card { display: grid; grid-template-columns: 112px minmax(0,1fr); column-gap: 14px; align-items: start; }
+  .world .work-card .work-poster { grid-column: 1; grid-row: 1 / span 4; aspect-ratio: 4 / 3; border-radius: 12px 12px 12px 3px; }
+  .world .work-card > :not(.work-poster) { grid-column: 2; min-width: 0; }
+  .world .work-card .work-poster-cue { left: 6px; bottom: 6px; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; font-size: 0; }
+  .world .work-card .work-poster-cue::before { content: "\25B6"; font-size: 10px; padding-left: 2px; }
+  /* The thumbnail already opens the preview, so the second text button is dropped on phones. */
+  .world .work-card .work-card-links button { display: none; }
+  .world .work-card :is(.work-project-top,.home-card-top) { margin-top: 0; }
+  .world .work-card :is(h2,h3) { font-size: 20px; margin: 6px 0 5px; }
+  .world .work-card .work-description { font-size: 14px; line-height: 1.5; -webkit-line-clamp: 2; }
+  .world .work-card .work-card-links { padding-top: 0; gap: 0 18px; }
+  .world .record-details-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--red); font: 500 13px/1.2 var(--mono); letter-spacing: .04em; cursor: pointer; }
+  .world .record-details:not(.is-open) .record-bullets { display: none; }
+}

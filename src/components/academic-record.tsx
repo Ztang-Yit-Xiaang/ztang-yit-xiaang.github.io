@@ -1,6 +1,7 @@
 import { getResumeData, localePath, t, type Locale } from "@/lib/i18n";
 import Link from "next/link";
 
+import { RecordDetails } from "@/components/record-details";
 import { WenzhouneseTrick } from "@/components/wenzhounese-trick";
 
 const milestones = [
@@ -44,7 +45,7 @@ const resumeData=getResumeData(locale);
             <li className="record-entry" key={entry.role + entry.organization}>
               <div className="record-entry-head"><h3>{entry.role}</h3><span className="record-date">{t(locale,entry.period)}</span></div>
               <p className="record-organization">{entry.organization}</p>
-              {!preview && <ul className="record-bullets">{entry.bullets.map(bullet => <li key={bullet}>{bullet}</li>)}</ul>}
+              {!preview && <RecordDetails bullets={entry.bullets} showLabel={t(locale,"Show details")} hideLabel={t(locale,"Hide details")} />}
             </li>)}</ol>
         </section>
       </div>
