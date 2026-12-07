@@ -4019,3 +4019,7 @@
   .world .dialect-line { margin-top: 18px; padding-block: 14px; }
   .world .culture .text-link { margin-top: 8px; }
 }
+/* Home play preview: a smaller stage, so the section reads as a short interlude between Work and Beyond. */
+.world .home-play-preview { grid-template-columns: minmax(0,1fr) minmax(0,460px); gap: 40px; padding-block: 22px; }
+.world .home-play-preview .project-teaser.compact { margin: 0; }
+@media(max-width:700px) { .world .home-play-preview { grid-template-columns: 1fr; gap: 14px; padding-block: 26px; } }
