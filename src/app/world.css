@@ -4043,3 +4043,14 @@
   .world .record-details-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--red); font: 500 13px/1.2 var(--mono); letter-spacing: .04em; cursor: pointer; }
   .world .record-details:not(.is-open) .record-bullets { display: none; }
 }
+
+/* Phone tap targets: every standalone link and button is at least 44px tall (design.md). */
+@media(max-width:700px) {
+  .world .masthead .site-actions :is(.command-toggle,.theme-toggle) { min-width: 44px; min-height: 44px; }
+  .world :is(.mobile-shortcuts a,.footer nav a,.work-intro-links a,.case-evidence > a) { display: inline-flex; align-items: center; min-height: 44px; }
+  .world .mobile-shortcuts .language-switch.mobile-language a { justify-content: center; min-height: 44px; }
+  .world :is(.home-motion-controls,.project-teaser-controls,.particle-tools) button { min-width: 44px; min-height: 44px; }
+  .world .particle-tuning input { min-height: 44px; }
+  /* Card titles keep their size; the link's touch area grows around them. */
+  .world .work-card :is(h2,h3) a { display: block; padding-block: 12px; margin-block: -12px; }
+}
