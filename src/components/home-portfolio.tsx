@@ -38,12 +38,11 @@ const photos=resumeData.photography as PhotographyItem[];
       </div>
     </section>
     <section className="world-wrap work" aria-labelledby="work-title">
-      <header className="section-head"><div><p className="kicker red">{t(locale,"01 / Selected work")}</p><h2 id="work-title">{t(locale,"Questions I’m working on.")}</h2></div><p className="head-note">{t(locale,"Mathematical ideas, working software, and a clear account of what the evidence supports.")}</p></header>
+      <header className="section-head"><div><p className="kicker red">{t(locale,"01 / Selected work")}</p><h2 id="work-title">{t(locale,"Questions I’m working on.")}</h2></div><div className="head-side"><p className="head-note">{t(locale,"Mathematical ideas, working software, and a clear account of what the evidence supports.")}</p><Link className="text-link" href={localePath(locale,"/work/")}>{t(locale,"Explore all research & projects")}<span className="arrow" aria-hidden="true">↗</span></Link></div></header>
       <HomeProjects locale={locale} />
-      <div className="work-links"><Link className="text-link" href={localePath(locale,"/work/")}>{t(locale,"Explore all research & projects")}<span className="arrow" aria-hidden="true">↗</span></Link><p className="experiment">{t(locale,"A small mathematical detour:")}<Link href={localePath(locale,"/work/optimization-playground/")}>{t(locale,"the optimization playground ↗")}</Link></p></div>
     </section>
     <section className="world-wrap home-play-preview" aria-labelledby="home-play-title">
-      <div><h2 id="home-play-title">{t(locale,"A little room to play.")}</h2><Link className="text-link" href={localePath(locale,"/portfolio/particle-obstacle-collision/")}>{locale === "en" ? "Open the interactive playground ↗" : "進入互動粒子遊樂場 ↗"}</Link></div>
+      <div><h2 id="home-play-title">{t(locale,"A little room to play.")}</h2><Link className="text-link" href={localePath(locale,"/portfolio/particle-obstacle-collision/")}>{locale === "en" ? "Open the interactive playground ↗" : "進入互動粒子遊樂場 ↗"}</Link><p className="experiment">{t(locale,"A small mathematical detour:")}<Link href={localePath(locale,"/work/optimization-playground/")}>{t(locale,"the optimization playground ↗")}</Link></p></div>
       <ProjectTeaser slug="particle-obstacle-collision" locale={locale} compact />
     </section>
     <section className="beyond" aria-labelledby="beyond-title"><div className="world-wrap">

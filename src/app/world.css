@@ -4044,13 +4044,45 @@
   .world .record-details:not(.is-open) .record-bullets { display: none; }
 }
 
-/* Phone tap targets: every standalone link and button is at least 44px tall (design.md). */
-@media(max-width:700px) {
+/* Touch tap targets: on phones and tablets every standalone link and button is at least 44px tall (design.md). */
+@media(max-width:1150px) {
   .world .masthead .site-actions :is(.command-toggle,.theme-toggle) { min-width: 44px; min-height: 44px; }
-  .world :is(.mobile-shortcuts a,.footer nav a,.work-intro-links a,.case-evidence > a) { display: inline-flex; align-items: center; min-height: 44px; }
-  .world .mobile-shortcuts .language-switch.mobile-language a { justify-content: center; min-height: 44px; }
-  .world :is(.home-motion-controls,.project-teaser-controls,.particle-tools) button { min-width: 44px; min-height: 44px; }
+  .world :is(.mobile-shortcuts a,.masthead .navigation a,.footer nav a,.work-intro-links a,.case-evidence > a,.record-more .text-link) { display: inline-flex; align-items: center; min-height: 44px; }
+  .world :is(.mobile-shortcuts,.site-actions) .language-switch:is(.mobile-language,.desktop-language) a { justify-content: center; min-height: 44px; }
+  .world :is(.home-motion-controls,.project-teaser-controls,.particle-tools) button, .world .record-culture .culture-visit { min-width: 44px; min-height: 44px; }
   .world .particle-tuning input { min-height: 44px; }
-  /* Card titles keep their size; the link's touch area grows around them. */
-  .world .work-card :is(h2,h3) a { display: block; padding-block: 12px; margin-block: -12px; }
+  /* Titles keep their size; the link's touch area grows around them. */
+  .world :is(.work-card :is(h2,h3), .editorial-note h2) a { display: block; padding-block: 12px; margin-block: -12px; }
+}
+
+/* Tablet home opening: a taller portrait so the left column ends near the record column instead of leaving a 250px gap. */
+@media(min-width:901px) and (max-width:1199px) {
+  .world .unified-person .portrait-frame { height: 540px; }
+}
+
+/* Home: "Explore all" joins the Work heading and the playground detour fills the play section's left column, so the separate links row is gone. */
+.world .section-head .head-side { display: grid; justify-items: start; gap: 10px; max-width: 300px; }
+.world .section-head .head-side .text-link { min-height: 44px; display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
+.world .home-play-preview .experiment { margin-top: 18px; max-width: 34ch; font-size: 15px; line-height: 1.7; color: var(--muted); }
+.world .home-play-preview .experiment a { display: flex; width: fit-content; align-items: center; min-height: 44px; color: var(--red); }
+@media(max-width:700px) { .world .section-head .head-side { margin-top: 14px; max-width: 340px; } .world .section-head .head-side .head-note { margin-top: 0; } }
+
+/* Academic: publications side by side on wide screens, tighter everywhere. */
+.world .publication-meta > span:last-child { flex: none; white-space: nowrap; }
+.world .publication h3 { font-size: 26px; margin-block: 12px; }
+.world .publication { padding-block: 26px; }
+@media(min-width:1100px) {
+  .world .publications { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); column-gap: 36px; align-items: stretch; }
+  .world .publications > :not(.publication) { grid-column: 1 / -1; }
+  .world .publication { display: flex; flex-direction: column; border-bottom: 0; border-top: 1px solid var(--line); margin-top: 18px; }
+  .world .publication-meta { flex-direction: column-reverse; gap: 2px; }
+  .world .publication-meta > span:last-child { color: var(--muted); }
+  .world .publication h3 { font-size: 24px; text-wrap: balance; }
+  .world .publication > p { font-size: 15px; line-height: 1.65; }
+  .world .publication-links { margin-top: auto; padding-top: 14px; }
+}
+@media(max-width:700px) {
+  .world .publication { padding-block: 22px; }
+  .world .publication h3 { font-size: 22px; }
+  .world .publication > p { font-size: 15px; line-height: 1.65; }
 }
