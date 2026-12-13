@@ -5,6 +5,8 @@ tags:
   - research notes
 ---
 
+**2026 年 12 月 12 日更新**　我們的報告〈When Does Checking a Subspace Improve Hutch++ Trace Estimation?〉獲 AAAI-27 第二屆 MATH4AI 工作坊錄取。
+
 跡估計是一個精簡的資源感知演算法設計範例。若只能透過矩陣－向量乘積存取大型矩陣，每一次查詢都必須計入成本。
 
 ## 預算的兩種用途

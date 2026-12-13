@@ -148,7 +148,7 @@ export function FieldAtlas({ fontClassName }: { fontClassName: string }) {
                 </dl>
                 <div className={styles.projectLinks}>
                   <Link href={project.link} className={styles.textLink}>Read case study <ArrowUpRight size={16} aria-hidden="true" /></Link>
-                  <a href={project.repository} target="_blank" rel="noreferrer" className={styles.quietLink}>Source repository ↗</a>
+                  {project.repository ? <a href={project.repository} target="_blank" rel="noreferrer" className={styles.quietLink}>Source repository ↗</a> : <span>{project.repositoryLabel}</span>}
                 </div>
               </div>
               <figure className={styles.projectFigure}><ProjectFigure index={index} /><figcaption>{captions[index]}</figcaption></figure>

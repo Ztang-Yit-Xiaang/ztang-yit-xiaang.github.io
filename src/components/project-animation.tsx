@@ -106,6 +106,6 @@ export function ProjectAnimation({slug,locale="en",compact=false}:{slug:string;l
     {entry.kind==="source"&&<SourceExplorer entry={entry} zh={zh}/>}
     {entry.table&&<SavedTable entry={entry} zh={zh}/>}
     {entry.video&&<details className="evidence-more"><summary>{zh?"AnySkin：原始硬體展示（獨立子系統）":"AnySkin: original hardware footage (separate subsystem)"}</summary><video src={entry.video} controls playsInline preload="none" muted/></details>}
-    <figcaption>{zh?entry.captionZh:entry.caption}</figcaption><a className="evidence-source" href={entry.source} target="_blank" rel="noreferrer">{zh?"檢視專案原始資料 ↗":"Inspect project source ↗"}</a>
+    <figcaption>{zh?entry.captionZh:entry.caption}</figcaption>{entry.source && <a className="evidence-source" href={entry.source} target="_blank" rel="noreferrer">{zh?"檢視專案原始資料 ↗":"Inspect project source ↗"}</a>}
   </figure>;
 }

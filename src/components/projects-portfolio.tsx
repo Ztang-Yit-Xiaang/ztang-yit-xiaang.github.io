@@ -94,7 +94,7 @@ const resumeData=getResumeData(locale);
           <ul className="work-skills" aria-label={t(locale,"Skills and tools")}>{project.skills.map(skill => <li key={skill}>{skill}</li>)}</ul>
         </div>
         <dl><div><dt>{t(locale,"My contribution")}</dt><dd>{project.contribution}</dd></div><div><dt>{t(locale,"Current evidence & limits")}</dt><dd>{project.evidence}</dd></div></dl>
-        <div className="work-project-links"><Link href={href}>{t(locale,"Read case study ↗")}</Link><a href={project.repository} target="_blank" rel="noreferrer">{project.repositoryLabel ?? "GitHub repository"} ↗</a></div>
+        <div className="work-project-links"><Link href={href}>{t(locale,"Read case study ↗")}</Link>{project.repository ? <a href={project.repository} target="_blank" rel="noreferrer">{project.repositoryLabel ?? "GitHub repository"} ↗</a> : <span>{project.repositoryLabel}</span>}</div>
       </article>;
     })}</div>
     {projects.length === 0 && <div className="work-empty"><h2>{t(locale,"No matching projects")}</h2><p>{t(locale,"Try a skill such as Python, optimization, or visualization.")}</p><button type="button" onClick={() => { setQuery(""); setCategory("All work"); }}>{t(locale,"Clear search and filters")}</button></div>}

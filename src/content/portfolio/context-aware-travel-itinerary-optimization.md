@@ -21,6 +21,6 @@ Recent local work extends beyond the public repository snapshot. The map exports
 
 - [Open the archived route dashboard](/images/weather_dashboard/customer.html)
 - [Open the lightweight map](/images/lightweight_share_map.html)
-- [Inspect the public repository](https://github.com/Ztang-Yit-Xiaang/weather-aware-travel-itinerary-optimization)
+- [Inspect the public repository](https://github.com/Ztang-Yit-Xiaang/context-aware-travel-itinerary-optimization)
 
 ![Archived travel-planner dashboard with route choices and a map](/images/weather_dashboard_preview.png)

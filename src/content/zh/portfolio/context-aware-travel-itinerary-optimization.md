@@ -21,6 +21,6 @@ date: 2026-09-29
 
 - [開啟封存路線儀表板](/images/weather_dashboard/customer.html)
 - [開啟輕量地圖](/images/lightweight_share_map.html)
-- [檢視公開原始碼庫](https://github.com/Ztang-Yit-Xiaang/weather-aware-travel-itinerary-optimization)
+- [檢視公開原始碼庫](https://github.com/Ztang-Yit-Xiaang/context-aware-travel-itinerary-optimization)
 
 ![封存旅行規劃儀表板，顯示路線選擇與地圖](/images/weather_dashboard_preview.png)

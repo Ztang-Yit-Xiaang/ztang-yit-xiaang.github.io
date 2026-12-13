@@ -23,7 +23,7 @@ export interface Project {
   category: string;
   description: string;
   link: string;
-  repository: string;
+  repository?: string;
   repositoryLabel?: string;
   status: string;
   contribution: string;
@@ -186,7 +186,7 @@ export const resumeData = {
         "category": "Optimization",
         "description": "Translating the OSQP quadratic-program solver from C into PyTorch line by line, validated bit for bit against the original C implementation.",
         "link": "/portfolio/osqp-method-in-torch",
-        "repository": "https://github.com/Ztang-Yit-Xiaang/PyGRANSO/tree/feature/torch-osqp-dense-reference",
+        "repository": "https://github.com/Ztang-Yit-Xiaang/PyGRANSO",
         "status": "Active research",
         "contribution": "Line-by-line translation including sparse LDL and AMD ordering, byte-for-byte validation against C, and GPU timing with Ju Sun.",
         "evidence": "Identical to C in every CPU comparison; some GPU matrix-update cases and full PyGRANSO timing remain open.",
@@ -202,7 +202,7 @@ export const resumeData = {
         "category": "Applied systems",
         "description": "Repair a multi-day trip when conditions change, keeping user commitments, route feasibility, and an explanation of each edit visible.",
         "link": "/portfolio/context-aware-travel-itinerary-optimization",
-        "repository": "https://github.com/Ztang-Yit-Xiaang/weather-aware-travel-itinerary-optimization",
+        "repository": "https://github.com/Ztang-Yit-Xiaang/context-aware-travel-itinerary-optimization",
         "status": "Research prototype",
         "contribution": "Constraint modeling, repair workflows, independent evaluation, and interactive route dashboards.",
         "evidence": "Implemented planning and evaluation components; full research comparison remains incomplete.",
@@ -234,7 +234,6 @@ export const resumeData = {
         "category": "Optimization",
         "description": "Designing controlled comparisons of methods that balance competing learning tasks, including an extension to language-model unlearning.",
         "link": "/portfolio/multi-task-optimizer",
-        "repository": "https://github.com/h7nian/MultiTaskOptimizer",
         "status": "Reproduction planning",
         "contribution": "Repository review and a protocol-aligned reproduction plan across four benchmark datasets.",
         "evidence": "Experiment design is documented; benchmark results from this reproduction plan are not yet established.",

@@ -17,6 +17,6 @@ The plan considers language-model unlearning: removing specified knowledge while
 ## Current status
 The source checkout includes trainers, configurations, aggregation methods, diagnostic checks, and cluster-launch scripts. My September reproduction plan records that training, model downloads, and cluster submissions were **not executed as part of that planning work**. No new benchmark gain is claimed here.
 
-The linked GitHub repository belongs to a collaborator and is **private**. Visitors without access will see GitHub's unavailable-page response. A public summary is provided here so the project's purpose and my role remain clear.
+The code belongs to a private collaboration. The experiment design note below explains how I compare methods.
 
 [Read the experiment-design note](/blog/multi-task-optimizer-reproduction/)

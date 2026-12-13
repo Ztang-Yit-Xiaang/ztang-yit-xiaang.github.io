@@ -5,6 +5,8 @@ tags:
   - research notes
 ---
 
+**December 12, 2026** · The 2nd MATH4AI Workshop at AAAI-27 accepted our report, *When Does Checking a Subspace Improve Hutch++ Trace Estimation?*
+
 Trace estimation offers a compact example of resource-aware algorithm design. If a large matrix is accessible only through matrix–vector products, every query is part of the cost.
 
 ## Two uses for the budget

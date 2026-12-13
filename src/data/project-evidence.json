@@ -5,7 +5,7 @@
     "titleZh": "操作原始行程介面",
     "caption": "The original saved-route dashboard: select routes, click stops, change layers, and use route playback. Archived data, not a live trip or a new optimizer run.",
     "captionZh": "原始已存路線介面：選擇路線、點擊停靠點、切換圖層及播放。使用封存資料，並非即時旅程或重新求解。",
-    "source": "https://github.com/Ztang-Yit-Xiaang/weather-aware-travel-itinerary-optimization",
+    "source": "https://github.com/Ztang-Yit-Xiaang/context-aware-travel-itinerary-optimization",
     "embed": "/images/weather_dashboard/index.html",
     "poster": "/images/weather_dashboard_preview.png"
   },
@@ -819,11 +819,11 @@
   },
   "multi-task-optimizer": {
     "kind": "unavailable",
-    "title": "Source access pending",
-    "titleZh": "尚待原始碼存取",
-    "caption": "The linked repository is private and no authentic visual is available to this session. The reproduction remains in planning.",
-    "captionZh": "連結的儲存庫為私有，此工作階段無法取得真實視覺素材。重現工作仍在規劃。",
-    "source": "https://github.com/h7nian/MultiTaskOptimizer"
+    "title": "Comparing optimizers fairly",
+    "titleZh": "如何公平比較最佳化方法",
+    "caption": "I hold the model, training budget and data split fixed so that a change in accuracy can be traced to how the tasks share an update. The implementation is private.",
+    "captionZh": "我固定模型、訓練預算與資料切分，才能判斷準確度的變化是否來自各任務共用參數的更新方式。實作程式碼不公開。",
+    "source": ""
   },
   "particle-obstacle-collision": {
     "kind": "particles",

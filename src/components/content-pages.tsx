@@ -58,7 +58,7 @@ export async function ArticlePage({kind,slug:requestedSlug,locale="en"}:{kind:Co
       {project&&<p>{project.description}</p>}
       <div className="article-meta">{date&&<time>{date}</time>}{project?<span>{project.status}</span>:<><span>{locale==="en"?minutes+" min read":"約 "+minutes+" 分鐘閱讀"}</span><span>{String(frontmatter.author||"Ztang Yit Xiaang")}</span></>}</div>
     </header>
-    {project&&<section className="case-evidence" aria-label={t(locale,"Contribution, evidence and limitations")}><div><h2>{t(locale,"My contribution")}</h2><p>{project.contribution}</p></div><div><h2>{t(locale,"Current evidence & limits")}</h2><p>{project.evidence}</p></div><a href={project.repository} target="_blank" rel="noreferrer">{project.repositoryLabel??t(locale,"Explore the GitHub repository")} ↗</a></section>}
+    {project&&<section className="case-evidence" aria-label={t(locale,"Contribution, evidence and limitations")}><div><h2>{t(locale,"My contribution")}</h2><p>{project.contribution}</p></div><div><h2>{t(locale,"Current evidence & limits")}</h2><p>{project.evidence}</p></div>{project.repository ? <a href={project.repository} target="_blank" rel="noreferrer">{project.repositoryLabel??t(locale,"Explore the GitHub repository")} ↗</a> : <span>{project.repositoryLabel}</span>}</section>}
     {project && <ProjectAnimation key={slug} slug={slug} locale={locale} />}
     <div className={"article-body"+(showToc?" has-toc":"")}>
       {showToc&&<ArticleToc items={toc} label={t(locale,"On this page")}/>}
@@ -68,6 +68,6 @@ export async function ArticlePage({kind,slug:requestedSlug,locale="en"}:{kind:Co
       {previous?<Link rel="prev" href={localePath(locale,previous.link+"/")}><span>← {t(locale,"Previous")}</span><strong>{previous.title}</strong></Link>:<span/>}
       {next&&<Link rel="next" className="next" href={localePath(locale,next.link+"/")}><span>{t(locale,"Next")} →</span><strong>{next.title}</strong></Link>}
     </nav>}
-    <div className="article-actions"><Link href={localePath(locale,parent)}>← {t(locale,back)}</Link><a href={project?.repository??resumeData.socials.github} target="_blank" rel="noreferrer">{project?project.repositoryLabel??t(locale,"View repository on GitHub"):t(locale,"Discuss on GitHub")} ↗</a></div>
+    <div className="article-actions"><Link href={localePath(locale,parent)}>← {t(locale,back)}</Link>{(!project || project.repository) && <a href={project?.repository??resumeData.socials.github} target="_blank" rel="noreferrer">{project?project.repositoryLabel??t(locale,"View repository on GitHub"):t(locale,"Discuss on GitHub")} ↗</a>}</div>
   </div>;
 }
