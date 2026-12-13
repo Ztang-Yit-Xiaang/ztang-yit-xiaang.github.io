@@ -15,6 +15,6 @@ The practical question is how approximation error changes with sampling budget a
 CountSketch and subspace embeddings form part of the wider study. Hutch++ has grown into a separate implementation and experimental project. TurboQuant is a related reading direction; this review found reference materials but did not establish a completed public TurboQuant implementation.
 
 ## Available code
-The leverage-score notebook is currently local. The GitHub link on this page points to the **related trace-estimation repository**, not to a published leverage-score or TurboQuant package.
+[Open the leverage-score notebook](https://github.com/Ztang-Yit-Xiaang/Matrix-vector_queries_estimation/blob/main/notebooks/leverage_score_algorithms.ipynb) to compare four sampling methods on Wine Quality, Airfoil Self-Noise and California Housing.
 
 [Adaptive Hutch++ case study](/portfolio/matrix-vector-trace-estimation/)

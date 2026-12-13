@@ -4086,3 +4086,22 @@
   .world .publication h3 { font-size: 22px; }
   .world .publication > p { font-size: 15px; line-height: 1.65; }
 }
+
+.workshop-news {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.55rem 2rem;
+  padding-block: 1.25rem;
+  border-block: 1px solid currentColor;
+}
+.workshop-news p {
+  flex: 1 1 34rem;
+  margin: 0;
+  line-height: 1.6;
+}
+.workshop-news a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

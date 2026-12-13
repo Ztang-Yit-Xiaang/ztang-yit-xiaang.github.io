@@ -5,6 +5,7 @@ import { RecordDetails } from "@/components/record-details";
 import { WenzhouneseTrick } from "@/components/wenzhounese-trick";
 
 const milestones = [
+  { year: "2026", text: "My Hutch++ paper was accepted to the 2nd MATH4AI Workshop at AAAI-27." },
   { year: "2026", text: "Summer research assistant work with Prof. Swati Padmanabhan and Prof. Ju Sun at UMN." },
   { year: "2026", text: "Found a supervisor for the itinerary/context-aware planner project with Prof. Seongjin Choi." },
   { year: "2026", text: "Independent study in randomized matrix algorithms." },

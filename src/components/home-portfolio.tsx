@@ -37,6 +37,15 @@ const photos=resumeData.photography as PhotographyItem[];
         <div className="unified-record"><AcademicRecord locale={locale} preview /></div>
       </div>
     </section>
+    <aside className="world-wrap workshop-news" aria-label={locale === "en" ? "Research news" : "研究近況"}>
+      <div className="kicker red">
+        {locale === "en" ? "News" : "近況"} · <time dateTime="2026-12-12">{t(locale, "Dec 12, 2026")}</time>
+      </div>
+      <p>{locale === "en" ? "The 2nd MATH4AI Workshop at AAAI-27 accepted my paper “" : "我的論文《"}
+        <Link href={localePath(locale, "/portfolio/matrix-vector-trace-estimation/")} lang="en">When Does Checking a Subspace Improve Hutch++ Trace Estimation?</Link>
+        {locale === "en" ? "”" : "》獲 AAAI 2027 第二屆 MATH4AI 工作坊錄取。"}
+      </p>
+    </aside>
     <section className="world-wrap work" aria-labelledby="work-title">
       <header className="section-head"><div><p className="kicker red">{t(locale,"01 / Selected work")}</p><h2 id="work-title">{t(locale,"Questions I’m working on.")}</h2></div><div className="head-side"><p className="head-note">{t(locale,"Mathematical ideas, working software, and a clear account of what the evidence supports.")}</p><Link className="text-link" href={localePath(locale,"/work/")}>{t(locale,"Explore all research & projects")}<span className="arrow" aria-hidden="true">↗</span></Link></div></header>
       <HomeProjects locale={locale} />

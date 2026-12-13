@@ -3,6 +3,8 @@ title: "Adaptive Hutch++ trace estimation"
 date: 2026-09-29
 ---
 
+**December 12, 2026** · The 2nd MATH4AI Workshop at AAAI-27 accepted my paper *When Does Checking a Subspace Improve Hutch++ Trace Estimation?*
+
 ## The problem
 For a matrix too large to form explicitly, even a basic statistic such as its trace can be expensive. Matrix–vector access gives a different interface: ask for products and estimate the statistic under a fixed query budget.
 

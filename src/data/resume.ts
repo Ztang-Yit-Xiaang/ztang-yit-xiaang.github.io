@@ -251,17 +251,17 @@ export const resumeData = {
         "category": "Randomized algorithms",
         "description": "Explore how carefully chosen matrix rows can preserve useful structure while reducing the size of a linear-algebra problem.",
         "link": "/portfolio/randomized-sketching",
-        "repository": "https://github.com/Ztang-Yit-Xiaang/Matrix-vector_queries_estimation",
+        "repository": "https://github.com/Ztang-Yit-Xiaang/Matrix-vector_queries_estimation/blob/main/notebooks/leverage_score_algorithms.ipynb",
         "status": "Research notebooks",
         "contribution": "Sampling implementations and theoretical study with Swati Padmanabhan.",
-        "evidence": "The leverage-score notebook is local; the linked repository covers the related trace-estimation work.",
+        "evidence": "The public notebook compares four row samplers and shows how closely each sketch preserves the Gram matrix.",
         "skills": [
             "Python",
             "NumPy",
             "Sampling",
             "Numerical linear algebra"
         ],
-        "repositoryLabel": "Related trace-estimation code"
+        "repositoryLabel": "Leverage-score notebook"
     },
     {
         "title": "Wenzhounese & Rui’anese input tools",

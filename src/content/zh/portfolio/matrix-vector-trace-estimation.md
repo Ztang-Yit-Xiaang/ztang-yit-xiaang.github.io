@@ -3,6 +3,8 @@ title: "自適應 Hutch++ 跡估計"
 date: 2026-09-29
 ---
 
+**2026 年 12 月 12 日** · 我的論文《When Does Checking a Subspace Improve Hutch++ Trace Estimation?》獲 AAAI 2027 第二屆 MATH4AI 工作坊錄取。
+
 ## 問題
 當矩陣大到無法明確建立時，即使是跡這樣的基本統計量，也可能難以計算。矩陣－向量存取提供了另一種介面：在固定查詢預算內取得乘積，進而估計統計量。
 

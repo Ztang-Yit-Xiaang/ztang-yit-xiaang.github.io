@@ -15,6 +15,6 @@ date: 2026-09-29
 CountSketch 與子空間嵌入也是較廣泛研究的一部分。Hutch++ 已發展為獨立的實作與實驗專案。TurboQuant 是相關文獻閱讀方向；本次檢視找到參考資料，但未確認有已完成的公開 TurboQuant 實作。
 
 ## 可取得的程式
-槓桿分數筆記本目前保存在本機。此頁的 GitHub 連結指向**相關跡估計原始碼庫**，並不是已發布的槓桿分數或 TurboQuant 套件。
+[開啟槓桿分數筆記本](https://github.com/Ztang-Yit-Xiaang/Matrix-vector_queries_estimation/blob/main/notebooks/leverage_score_algorithms.ipynb)，比較四種取樣方法在葡萄酒品質、翼型自噪聲與加州房價資料集上的表現。
 
 [自適應 Hutch++ 專案詳情](/portfolio/matrix-vector-trace-estimation/)

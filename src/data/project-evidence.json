@@ -565,9 +565,9 @@
     "kind": "table",
     "title": "Explore the saved notebook output",
     "titleZh": "探索已存的筆記本輸出",
-    "caption": "Exact saved output from the local leverage-score notebook, cell 10. Filter datasets and inspect algorithm metrics; no experiment was rerun. The public repository is related trace-estimation work.",
-    "captionZh": "本機槓桿分數筆記本第 10 格的已存輸出。可篩選資料集、檢視演算法指標；未重跑實驗。公開儲存庫為相關跡估計研究。",
-    "source": "https://github.com/Ztang-Yit-Xiaang/Matrix-vector_queries_estimation",
+    "caption": "Explore the saved results from the leverage-score notebook. Filter by dataset to compare sampling methods.",
+    "captionZh": "這裡展示槓桿分數筆記本的已存結果，可依資料集比較各種取樣方法。",
+    "source": "https://github.com/Ztang-Yit-Xiaang/Matrix-vector_queries_estimation/blob/main/notebooks/leverage_score_algorithms.ipynb",
     "table": [
       {
         "dataset": "airfoil_self_noise",
