@@ -1,5 +1,5 @@
 ---
-title: "Leverage Scores, TurboQuant, and Scalable Linear Algebra Experiments"
+title: "Three different ways to lose information"
 date: 2026-06-26
 permalink: /blog/leverage-scores-turboquant-scalable-linear-algebra-experiments/
 tags:
@@ -9,18 +9,34 @@ tags:
   - TurboQuant
 ---
 
-My randomized algorithms work is becoming more experimental this summer. The theory thread is still the backbone: sketching, sampling, subspace embeddings, and trace estimation. But the current local work also asks how those ideas behave in benchmark settings where runtime and approximation quality are both visible.
+I put leverage scores and TurboQuant in the same presentation. The more interesting question came when I tried to put them on the same error plot. What would the vertical axis mean?
 
-The leverage-score track includes a local notebook with generalized leverage scores, sample-and-rescale operations, SVD-based sampling, repeated halving, and refinement sampling. I want the experiments to make runtime scaling, fixed-budget behavior, and approximation quality visible. This note does not establish completed dataset-level benchmark results.
+## A row that barely registers
 
-This connects naturally to CountSketch and subspace embeddings. A sketch is only useful if the downstream task still behaves correctly after compression. That means the experiment needs to show both speed and structural preservation.
+For rows $(1,0),(1,0),(0,0.01)$, deleting the last row changes the squared Frobenius norm by only 0.0001. Yet applying the resulting operator to $(0,1)$ loses the entire output. That is why I check the directions the sampled matrix must preserve.
 
-Hutch++ remains part of the same story from the trace-estimation side. It asks a related question in a matrix-vector query model: how much matrix information can we recover without forming the full matrix?
+## A vector that changes its score
 
-**TurboQuant** is a related reading direction. The September file review found reference materials, but did not establish a completed implementation or measured TurboQuant results. The goal is to understand the ideas and determine what experiments would support a useful comparison.
+Now keep every coordinate, but round the stored values. The error in a query score is a dot product with the residual. Turn the query 90 degrees away from the residual and that error vanishes. For Hutch++ I ask yet another question, the variability of an estimated trace at equal cost. The TurboQuant material here is a reading example. The trace project has a separate experimental record.
 
-The current work therefore has three distinct parts: a local leverage-score implementation, a separate adaptive Hutch++ experimental project, and TurboQuant reading.
+## Put three denominators on the page
 
-*Status clarified September 29, 2026, following a review of the current project files.*
+For a row sketch $S$, I would start with the worst relative change in squared length over $Av\ne0$. In this example deleting the last row gives a 100% loss for the vertical direction. Yet the fraction of total squared Frobenius norm lost is only $0.0001/2.0001$, about 0.005%. The very same experiment can produce both numbers.
 
-[Leverage-score case study](/portfolio/randomized-sketching/) · [Adaptive Hutch++ case study](/portfolio/matrix-vector-trace-estimation/)
+For a quantized vector with residual $r$, ask how a query is chosen. The worst absolute error over unit queries is $\|r\|$. For a uniformly random unit query $y$ independent of $r$, symmetry gives $\mathbb E[yy^\top]=I/d$. Therefore
+
+$$
+\mathbb E (y^\top r)^2=\|r\|^2/d.
+$$
+
+A workload that seeks the largest dot product may select queries or items very differently. For a trace estimate I would keep the number of matrix products fixed and compare squared errors across independent runs. An average over directions, a worst direction and an average over algorithmic randomness answer three separate questions. That is why a vertical axis needs its sampling rule next to it.
+
+**Make a prediction**　Would one compression ratio settle the comparison?
+
+<details><summary>Compare reasoning</summary>
+<p>No. Specify the object being stored, the operations allowed at query time and the error you can tolerate. Only then does a storage comparison have a clear meaning.</p>
+</details>
+
+### Further reading
+
+[Project notes](/portfolio/randomized-sketching/) · [TurboQuant](/blog/turboquant-inner-product/) · [Leverage scores](/blog/leverage-score-row/) · [Hutch++](/portfolio/matrix-vector-trace-estimation/)

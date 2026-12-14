@@ -1,5 +1,5 @@
 ---
-title: "PyGRANSO Torch OSQP Dense Reference Notes"
+title: "Which backend actually solved my QP?"
 date: 2026-06-26
 permalink: /blog/pygranso-torch-osqp-dense-reference-notes/
 tags:
@@ -9,20 +9,30 @@ tags:
   - optimization
 ---
 
-This note records the current shape of my PyGRANSO Torch OSQP work. The project is not just an OSQP rewrite in Torch; it is a **dense reference adapter** for PyGRANSO's internal quadprog-compatible QP subproblems.
+I see a CUDA tensor at the start and a CUDA tensor at the end. Can I conclude that every linear system in between was solved on the GPU? A device transfer could produce exactly the same observation.
 
-The branch I am using as the public reference is [`feature/torch-osqp-dense-reference`](https://github.com/Ztang-Yit-Xiaang/PyGRANSO/tree/feature/torch-osqp-dense-reference). PyGRANSO itself is a PyTorch-enabled port of GRANSO for nonsmooth, nonconvex constrained optimization. The adapter work sits inside that system, so the interesting question is not only whether a QP solve can run through Torch, but how backend policy, fallback behavior, and validation evidence should be exposed.
+## Locate the boundary
 
-The branch supports three OSQP algebra modes:
+In this PyGRANSO path, autograd supplies objective and constraint gradients. Those numbers help form a quadratic program. The dense Torch OSQP adapter solves that program. This path does not backpropagate through the QP solve.
 
-- `auto`: follows the configured Torch device when the route is supported, otherwise falls back visibly.
-- `builtin`: forces the builtin CPU OSQP path.
-- `torch`: explicitly requests the dense Torch reference route.
+## Request versus execution
 
-The Torch route is intentionally conservative. It is a correctness-first dense implementation with a replaceable linear-solver boundary, not a sparse large-scale solver. The documented KKT and memory envelope includes the `n + m <= 2400` limit, and unsupported or unsuccessful Torch solves should keep diagnostics rather than silently pretending a different backend was used.
+On the reference branch, builtin requests CPU OSQP, torch requests the dense reference, and auto can fall back visibly. I want a run record to include the request, the executed route, device, dtype, and any fallback reason. Dense storage alone grows quadratically with the system dimension. Small runs cannot settle sparse scaling.
 
-The CUDA story is also deliberately cautious. Current evidence says fixed-seed correctness buckets pass, but representative end-to-end workloads are still slower than builtin CPU OSQP. So CUDA remains unpromoted. That is a useful result: a research system should say when an accelerator is not yet a win.
+## How much work can hide behind a fast call?
 
-One boundary I want to keep clear is differentiation. PyGRANSO uses autograd to compute objective and constraint gradients before the QP is constructed, but it does **not** differentiate through the OSQP QP solve itself.
+Consider an illustrative dense system of order 10,000 in float64. The coefficient matrix alone uses $10^8$ entries, or 800 million bytes. A separate factor array of the same size doubles that amount before workspace. Changing only the right-hand side can let us reuse a factorization. Changing the penalty inside the matrix can invalidate it even when dimensions stay fixed.
 
-For the portfolio version, I want this project to read as optimization software research: backend contracts, fallback behavior, numerical envelopes, and evidence gates.
+I would compare two short sequences. In the first, keep the matrix fixed and change the right-hand side. In the second, change one diagonal coefficient. Count factorizations and solves, and verify each residual against the intended system. Reusing the old factor can look impressively fast until that last check.
+
+For a GPU timing I would separate setup, transfers, solve and result extraction, synchronizing around a wall-clock measurement. A separate end-to-end time still matters. This is a proposed measurement protocol. The memory arithmetic does not establish a speedup for a particular device.
+
+**Make a prediction**　Double the system dimension. How much storage for a dense square matrix?
+
+<details><summary>Compare reasoning</summary>
+<p>Four times as many entries at fixed precision. The actual solve can also require factors and workspace.</p>
+</details>
+
+### Further reading
+
+[Project notes](/portfolio/osqp-method-in-torch/) · [Solver validation](/blog/solver-validation-and-release-readiness/) · [Reference branch](https://github.com/Ztang-Yit-Xiaang/PyGRANSO/tree/feature/torch-osqp-dense-reference)

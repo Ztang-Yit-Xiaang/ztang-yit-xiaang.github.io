@@ -1,5 +1,5 @@
 ---
-title: "Why Representation Might Matter for Symbolic PDE Reasoning"
+title: "Can the model read the same equation twice?"
 date: 2026-04-14
 permalink: /blog/why-representation-might-matter-for-pdes/
 tags:
@@ -9,12 +9,30 @@ tags:
   - pdes
 ---
 
-In the PDEBench-Lang project, the main question is surprisingly simple: does the **format** of a partial differential equation change how well a language model can reason about it? We often focus on model architecture and training data size, but representation format can matter just as much when the task is symbolic.
+In PDEBench-Lang I want to separate reading an equation from recognizing the way it is usually printed. Start with the spatial term $a(u_x+u_y)$. What operation happens last?
 
-For example, the same PDE can be written in raw LaTeX, postfix notation, prefix notation, or plain natural language. From a human perspective, these are all equivalent. From a model’s perspective, they may not be equivalent at all. Language models are exposed heavily to natural language and LaTeX-like mathematics during pretraining, but much less to formal encodings such as postfix expressions.
+## Move the multiplication sign
 
-That mismatch is what makes the problem interesting. A format that is computationally convenient for parsing is not automatically the best format for neural reasoning. In our benchmark, we are trying to measure whether some representations make operator prediction and reasoning chains more faithful to the true symbolic structure of the PDE.
+In postfix notation the expression becomes “a uₓ uᵧ + ×”. The last token gives the root operation away. In ordinary notation the same operation sits next to the opening parenthesis. A model could get this question right by looking in one position.
 
-One lesson from the first experiments is that high accuracy alone is not enough. When a synthetic dataset is too templated, a model can look extremely strong while still avoiding the deeper structural reasoning we actually care about. That is why the reasoning-fidelity side of the benchmark is just as important as the headline classification score.
+## Break the shortcut
 
-I think this project is a good reminder that representation is not a cosmetic choice. In symbolic tasks, it can shape what the model learns to notice, what shortcuts it uses, and whether its explanations are genuinely informative.
+Keep the mathematical expression paired across formats. Then ask about an internal operator or the operands of a chosen node. Hold out entire expression structures when testing generalization. This is the comparison I would want before crediting an apparent gain to symbolic reasoning.
+
+## Two identical accuracies can conceal opposite failures
+
+I would keep an identifier for the underlying expression tree and score two renderings together. Imagine ten trees. Format A gets eight right and format B also gets eight right. If they miss the same two, eight survive the format change. If their mistakes are disjoint, only six do.
+
+For each tree I would record a pair of correctness bits. The proportion with both bits set measures joint success. The fraction with exactly one bit set measures sensitivity to the change. Both wrong still deserves its own count. An always-wrong model looks perfectly stable under a pure agreement test.
+
+To isolate syntax I would first preserve the operator tree, leaf names and question. In a second experiment I would rename variables consistently. A third can test algebraic equivalence under expansion. Mixing all three at once would leave me unable to tell what the failed pair was testing. The ten trees here are a counting example.
+
+**Make a prediction**　Does expanding the brackets preserve the same experiment?
+
+<details><summary>Compare reasoning</summary>
+<p>It preserves the algebra under the usual assumptions but changes the expression tree. That adds a second change to what was meant to be a formatting test.</p>
+</details>
+
+### Further reading
+
+[Project notes](/portfolio/pdebench-lang/)

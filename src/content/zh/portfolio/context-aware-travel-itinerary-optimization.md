@@ -14,10 +14,15 @@ date: 2026-09-29
 ## 為甚麼獨立評估重要
 規劃器自行回報成功並不足夠。路線覆蓋、可行性、效用單位、既有安排的保留，以及計畫衍生關係，都需要獨立檢查。失敗與未完成的嘗試也應保留在證據中。
 
-## 目前結果與限制
-規劃、修復、評估與儀表板元件已實作。完整研究比較仍未完成：目前清單仍記錄著未解決的住宿語意與精確搜尋限制。我不會將現有展示視為已完成基準研究或可直接發表系統的證明。
+## 把一站移到明天
 
-近期本機工作超出了公開原始碼快照的範圍。下方地圖匯出是**封存展示**，不是即時訂房工具，也不是當前旅行建議。
+假設第二天的博物館關門了，想把它挪到第三天。先建立草稿，同時檢查移出與移入兩天的路線、時間和過夜銜接。使用者看到預覽並接受後，行程才更新。公開版本支援[跨日移動](https://github.com/Ztang-Yit-Xiaang/context-aware-travel-itinerary-optimization/pull/4)，也能把[中文與複合修改](https://github.com/Ztang-Yit-Xiaang/context-aware-travel-itinerary-optimization/pull/5)放在同一次預覽中。
+
+[保留原行程的混合整數規劃](https://github.com/Ztang-Yit-Xiaang/context-aware-travel-itinerary-optimization/pull/6)將保留既有安排納入修復。整趟行程的目標函數沒有納入數值化天氣風險。[介面更新](https://github.com/Ztang-Yit-Xiaang/context-aware-travel-itinerary-optimization/pull/7)會保留載入期間修改的偏好，並等地圖真正繪製後再顯示就緒。
+
+## 如何閱讀展示
+
+下方地圖是**封存範例**，可以用來看路線的呈現方式。即時功能與支援的操作請以公開原始碼庫為準。
 
 - [開啟封存路線儀表板](/images/weather_dashboard/customer.html)
 - [開啟輕量地圖](/images/lightweight_share_map.html)

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { Fragment, useEffect, useRef, useState, useTransition } from "react";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useRouter } from "next/navigation";
 import { 
   Search, 
@@ -15,7 +16,7 @@ import {
   Check, 
   Download, 
   GraduationCap,
-  X
+  CornerDownLeft, X
 } from "lucide-react";
 import { getResumeData, localePath, t, type Locale } from "@/lib/i18n";
 
@@ -42,7 +43,8 @@ export function CommandMenu({
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [copiedText, setCopiedText] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const [, startTransition] = useTransition();
 
   const router = useRouter();
@@ -50,10 +52,16 @@ export function CommandMenu({
   const previousActiveElement = useRef<HTMLElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
 
-  const copyToClipboard = (text: string, label: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedText(label);
-    setTimeout(() => setCopiedText(null), 2000);
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(resumeData.email);
+      setCopied(true);
+      setCopyFailed(false);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+      setCopyFailed(true);
+    }
   };
 
   // Build the complete command catalog
@@ -66,7 +74,10 @@ export function CommandMenu({
       keywords: "resume cv download pdf bio",
       icon: <Download className="h-4 w-4 text-cinnabar" />,
       action: () => {
-        window.open("/files/cv.pdf", "_blank");
+        const link = document.createElement("a");
+        link.href = resumeData.resumeUrl;
+        link.download = "";
+        link.click();
         setIsOpen(false);
       },
     },
@@ -75,10 +86,9 @@ export function CommandMenu({
       title: `Copy Email (${resumeData.email})`,
       category: "Actions",
       keywords: "email contact message mail",
-      icon: copiedText === "email" ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4 text-indigo-500" />,
+      icon: copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4 text-indigo-500" />,
       action: () => {
-        copyToClipboard(resumeData.email, "email");
-        setTimeout(() => setIsOpen(false), 500);
+        void copyEmail();
       },
     },
     {
@@ -183,6 +193,15 @@ export function CommandMenu({
       },
     },
 
+    {
+      id: "nav-playground",
+      title: "Optimization playground",
+      category: "Navigation",
+      keywords: "gradient descent quadratic step size",
+      icon: <Sparkles size={17} />,
+      action: () => { router.push(localePath(locale,"/work/optimization-playground/")); setIsOpen(false); },
+    },
+
     // Individual Projects
     ...resumeData.projects.map((project) => ({
       id: `project-${project.link}`,
@@ -213,19 +232,16 @@ export function CommandMenu({
       },
     })),
 
-    // Publications (Direct BibTeX copy or jump)
+    // Take readers to the selected publication. Copying is explicit on its card.
     ...resumeData.publications.map((pub) => ({
       id: `pub-${pub.id}`,
       title: `${pub.title} (${pub.year})`,
       category: "Research" as const,
-      keywords: `${pub.title} ${pub.authors} ${pub.venue} ${pub.year}`,
+      keywords: `BibTeX ${pub.title} ${pub.authors} ${pub.venue} ${pub.year}`,
       icon: <BookOpen className="h-4 w-4 text-emerald-500" />,
       action: () => {
-        copyToClipboard(pub.bibtex, pub.id);
-        startTransition(() => {
-          router.push(localePath(locale,"/academic/#publications"));
-        });
         setIsOpen(false);
+        window.location.assign(localePath(locale, "/academic/#publication-" + pub.id));
       },
     })),
   ];
@@ -240,190 +256,102 @@ export function CommandMenu({
     return matchTitle || matchCategory || matchKeywords;
   });
 
-  // Handle open/close keyboard listener (⌘K / Ctrl+K)
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setQuery("");
-        setSelectedIndex(0);
-        setIsOpen((prev) => {
-          if (!prev) {
-            previousActiveElement.current = document.activeElement as HTMLElement;
-          }
-          return !prev;
-        });
-      } else if (e.key === "Escape" && isOpen) {
-        e.preventDefault();
-        setIsOpen(false);
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen]);
-
-  // Keep the dialog focus and scroll state local to its open lifetime.
-  useEffect(() => {
-    if (!isOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const timer = setTimeout(() => inputRef.current?.focus(), 0);
-    return () => {
-      clearTimeout(timer);
-      document.body.style.overflow = previousOverflow;
-      previousActiveElement.current?.focus();
-    };
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (isOpen) listRef.current?.querySelectorAll("button")[selectedIndex]?.scrollIntoView({ block: "nearest" });
-  }, [selectedIndex, isOpen]);
-
-  // Keyboard navigation within list
-  const handleModalKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Tab") {
-      const controls = e.currentTarget.querySelectorAll<HTMLElement>("input, button, a[href]");
-      const first = controls[0];
-      const last = controls[controls.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault(); last?.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault(); first?.focus();
-      }
-      return;
-    }
-    if (filteredItems.length === 0) return;
-
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setSelectedIndex((prev) => (prev + 1) % filteredItems.length);
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setSelectedIndex((prev) => (prev - 1 + filteredItems.length) % filteredItems.length);
-    } else if (e.key === "Enter" && e.target === inputRef.current) {
-      e.preventDefault();
-      const selected = filteredItems[selectedIndex];
-      if (selected) {
-        selected.action();
-      }
-    }
+  // Keep the text field focused while navigating a single list of results.
+  const clearSearch = () => {
+    setQuery("");
+    setSelectedIndex(0);
+    setCopyFailed(false);
+    setCopied(false);
+    if (listRef.current) listRef.current.scrollTop = 0;
   };
 
-  return (
-    <>
-      {/* Trigger Button in Header */}
-      <button
-        onClick={() => {
-          previousActiveElement.current = document.activeElement as HTMLElement;
-          setQuery("");
-          setSelectedIndex(0);
-          setIsOpen(true);
-        }}
-        aria-label={t(locale,"Open Command Menu (Press Ctrl+K)")}
-        className="command-toggle flex items-center gap-2 rounded-full border border-zinc-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 px-3 py-1.5 text-xs text-zinc-500 dark:text-slate-400 shadow-xs hover:border-zinc-300 dark:hover:border-slate-700 hover:text-zinc-900 dark:hover:text-slate-200 transition-all cursor-pointer"
-      >
-        <Search className="h-3.5 w-3.5" />
-        <span className="hidden sm:inline">{t(locale,"Search site...")}</span>
-        <kbd className="hidden sm:inline-flex items-center gap-0.5 rounded bg-zinc-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-zinc-500 dark:text-slate-400 border border-zinc-200 dark:border-slate-700">
-          <span className="text-xs">⌘</span>{t(locale,"K")}</kbd>
-      </button>
+  useEffect(() => {
+    const shortcut = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") return;
+      if (!isOpen && document.querySelector("dialog[open], [data-slot=dialog-content]")) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      if (!isOpen) {
+        previousActiveElement.current = document.activeElement as HTMLElement;
+        clearSearch();
+      }
+      setIsOpen(!isOpen);
+    };
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, [isOpen]);
 
-      {/* Modal Dialog */}
-      {isOpen && (
-        <div 
-          className="command-dialog fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/60 backdrop-blur-xs"
-          onClick={() => setIsOpen(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-label={t(locale,"Command Search Palette")}
-        >
-          <div 
-            className="w-full max-w-xl overflow-hidden rounded-2xl border border-zinc-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-            onKeyDown={handleModalKeyDown}
-          >
-            {/* Search Input Bar */}
-            <div className="flex items-center gap-3 border-b border-zinc-200 dark:border-slate-800 px-4 py-3.5">
-              <Search className="h-5 w-5 text-zinc-400 dark:text-slate-500 shrink-0" />
-              <input
-                aria-label={t(locale,"Search site commands and pages")}
-                ref={inputRef}
-                type="text"
-                value={query}
-                onChange={(e) => { setQuery(e.target.value); setSelectedIndex(0); }}
-                placeholder={t(locale,"Type a command or search (projects, papers, blog, photos)...")}
-                className="w-full bg-transparent text-sm text-zinc-900 dark:text-slate-100 placeholder-zinc-400 dark:placeholder-slate-500 outline-hidden"
-              />
-              {query && (
-                <button
-                  aria-label={t(locale,"Clear search")}
-                  onClick={() => { setQuery(""); setSelectedIndex(0); }}
-                  className="text-xs text-zinc-400 hover:text-zinc-600 dark:hover:text-slate-300"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-              <kbd className="rounded bg-zinc-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono font-medium text-zinc-400 border border-zinc-200 dark:border-slate-700">
-                {t(locale,"ESC")}</kbd>
-            </div>
+  useEffect(() => {
+    if (isOpen) listRef.current?.querySelectorAll('[role="option"]')[selectedIndex]?.scrollIntoView({ block: "nearest" });
+  }, [selectedIndex, isOpen, query]);
 
-            {/* Results List */}
-            <div 
-              ref={listRef}
-              className="max-h-[60vh] overflow-y-auto p-2 divide-y divide-zinc-100 dark:divide-slate-800/60"
-            >
-              {filteredItems.length === 0 ? (
-                <div className="p-8 text-center text-sm text-zinc-500 dark:text-slate-400">
-                  {t(locale,"No matching commands or pages found for \"")}{query}{t(locale,"\".")}</div>
-              ) : (
-                filteredItems.map((item, idx) => {
-                  const isSelected = idx === selectedIndex;
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => item.action()}
-                      onMouseEnter={() => setSelectedIndex(idx)}
-                      className={`flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left text-xs sm:text-sm transition-colors ${
-                        isSelected
-                          ? "bg-zinc-100 dark:bg-slate-800/80 text-zinc-950 dark:text-slate-50 font-medium"
-                          : "text-zinc-600 dark:text-slate-300 hover:bg-zinc-50 dark:hover:bg-slate-800/40"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span className="shrink-0">{item.icon}</span>
-                        <span className="truncate">{t(locale,item.title)}</span>
-                      </div>
+  const selected = filteredItems[selectedIndex];
+  return <>
+    <button type="button" aria-haspopup="dialog" aria-expanded={isOpen}
+      onClick={event => {
+        previousActiveElement.current = event.currentTarget;
+        clearSearch();
+        setIsOpen(true);
+      }}
+      aria-label={t(locale,"Open Command Menu (Press Ctrl+K)")}
+      title={t(locale,"Open Command Menu (Press Ctrl+K)")} className="command-toggle">
+      <Search size={19} aria-hidden="true" />
+    </button>
 
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 dark:text-slate-500 bg-zinc-200/50 dark:bg-slate-800 px-2 py-0.5 rounded-md">
-                          {t(locale,item.category)}
-                        </span>
-                        {isSelected && (
-                          <span className="text-[10px] font-mono text-cinnabar">↵</span>
-                        )}
-                      </div>
-                    </button>
-                  );
-                })
-              )}
-            </div>
-
-            {/* Footer helper */}
-            <div className="flex items-center justify-between border-t border-zinc-200/80 dark:border-slate-800/80 bg-zinc-50 dark:bg-slate-950/50 px-4 py-2 text-[11px] text-zinc-400 dark:text-slate-500 font-mono">
-              <div className="flex items-center gap-3">
-                <span>{t(locale,"↑↓ Navigate")}</span>
-                <span>{t(locale,"↵ Select")}</span>
-                <span>{t(locale,"ESC Close")}</span>
-              </div>
-              {copiedText && (
-                <span className="text-emerald-500 font-sans font-medium flex items-center gap-1">
-                  <Check className="h-3 w-3" /> {t(locale,"Copied to clipboard!")}</span>
-              )}
-            </div>
-          </div>
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogContent className="command-panel" initialFocus={inputRef} finalFocus={previousActiveElement}
+        closeLabel={t(locale,"Close")} aria-describedby={undefined}>
+        <DialogTitle className="command-heading">{t(locale,"Search the atlas")}</DialogTitle>
+        <div className="command-field">
+          <Search size={19} aria-hidden="true" />
+          <input aria-label={t(locale,"Search site commands and pages")} ref={inputRef}
+            role="combobox" aria-autocomplete="list" aria-expanded={!!selected} aria-controls="command-options"
+            aria-activedescendant={selected ? "command-" + selected.id : undefined}
+            type="text" value={query} autoComplete="off"
+            onKeyDown={event => {
+              if (event.nativeEvent.isComposing || !selected) return;
+              if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                event.preventDefault();
+                const step = event.key === "ArrowDown" ? 1 : -1;
+                setSelectedIndex((selectedIndex + step + filteredItems.length) % filteredItems.length);
+              } else if (event.key === "Enter") {
+                event.preventDefault();
+                selected.action();
+              }
+            }}
+            onChange={event => { setQuery(event.target.value); setSelectedIndex(0); setCopyFailed(false); }}
+            placeholder={locale === "en" ? "Find a page or project" : "搜尋頁面、專案或隨筆"} />
+          {query && <button type="button" aria-label={t(locale,"Clear search")}
+            onClick={() => { clearSearch(); inputRef.current?.focus(); }}>
+            <X size={16} aria-hidden="true" />
+          </button>}
         </div>
-      )}
-    </>
-  );
+        <div ref={listRef} className="command-results" role="listbox" id="command-options"
+          aria-label={t(locale,"Search the atlas")} hidden={!selected}>
+          {filteredItems.map((item, idx) => <Fragment key={item.id}>
+            {filteredItems[idx - 1]?.category !== item.category &&
+              <div className="command-group" aria-hidden="true">{t(locale,item.category)}</div>}
+            <button type="button" id={"command-" + item.id} role="option" tabIndex={-1}
+              aria-selected={idx === selectedIndex} aria-label={t(locale,item.category) + " · " + t(locale,item.title)}
+              onClick={() => { inputRef.current?.focus(); item.action(); }}
+              onMouseDown={event => event.preventDefault()} onMouseMove={() => setSelectedIndex(idx)}>
+              {item.icon}<span>{t(locale,item.title)}</span>
+              <CornerDownLeft size={16} aria-hidden="true" />
+            </button>
+          </Fragment>)}
+        </div>
+        {!selected && <div className="command-empty" role="status">
+          <p>{t(locale,'No matching commands or pages found for "')}{query}{t(locale,'".')}</p>
+          <button type="button" onClick={() => { clearSearch(); inputRef.current?.focus(); }}>{t(locale,"Browse all results")}</button>
+        </div>}
+        <div className="command-foot">
+          <span>{t(locale,"↑↓ Navigate")}</span><span>{t(locale,"↵ Select")}</span><span>{t(locale,"ESC Close")}</span>
+          <span role="status">
+            {copied && t(locale,"Copied to clipboard!")}
+            {copyFailed && <>{t(locale,"Copy failed. Select the email address below.")} <strong>{resumeData.email}</strong></>}
+          </span>
+        </div>
+      </DialogContent>
+    </Dialog>
+  </>;
 }

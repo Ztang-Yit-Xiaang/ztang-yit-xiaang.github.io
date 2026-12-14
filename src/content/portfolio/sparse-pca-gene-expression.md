@@ -21,9 +21,6 @@ Main components include:
 
 The result is a compact statistical modeling project: PCA gives slightly lower reconstruction error, while Sparse PCA keeps similar reconstruction behavior with far fewer active genes. That tradeoff makes Sparse PCA more useful when the goal is not only compression, but also biological interpretability and candidate-gene inspection.
 
-Applications include:
+## Read the saved sweep
 
-- bioinformatics
-- genomics
-- high-dimensional data analysis
-- interpretable dimensionality reduction
+Move through the saved values of the sparsity penalty. Compare the reconstruction error with the number of active genes at each setting. A small change in error can correspond to a large change in how many genes a reader has to inspect. These figures show an exploratory comparison on this dataset. The browser reads saved outputs and does not refit the model.

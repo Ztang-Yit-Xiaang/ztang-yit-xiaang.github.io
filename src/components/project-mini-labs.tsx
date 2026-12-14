@@ -16,9 +16,9 @@ export function ProjectMiniLab({ slug, zh }: { slug: string; zh: boolean }) {
 }
 const number = (value: number) => Math.abs(value) >= 10000 || (Math.abs(value) > 0 && Math.abs(value) < .001) ? value.toExponential(2) : value.toFixed(3);
 
-function DictionaryLab({ zh }: { zh: boolean }) {
+export function DictionaryLab({ zh, initialQuery = "ssang" }: { zh: boolean; initialQuery?: string }) {
   const [data, setData] = useState<{ source: DictionaryData; index: DictionaryCandidate[] } | null>(null);
-  const [query, setQuery] = useState("ssang");
+  const [query, setQuery] = useState(initialQuery);
   const [page, setPage] = useState(0);
   const [phrase, setPhrase] = useState("");
   const [selected, setSelected] = useState<DictionaryCandidate | null>(null);
@@ -41,7 +41,7 @@ function DictionaryLab({ zh }: { zh: boolean }) {
     <header className="mini-lab-header"><h3>{zh ? "瑞安話字典・試打" : "Ruianese dictionary · try typing"}</h3><span className="mini-live-mark" aria-hidden="true" /></header>
     <label className="mini-label" htmlFor={inputId}>{zh ? "輸入讀音或漢字" : "Reading or Chinese characters"}</label>
     <input id={inputId} className="dictionary-query" disabled={!data} aria-label={zh ? "搜尋瑞安話字典" : "Search Ruianese dictionary"} value={query} onChange={event => change(event.target.value)} onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing && shown[0]) { event.preventDefault(); pick(shown[0]); } }} maxLength={64} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="ssang · so · va · 人" />
-    <div className="dictionary-examples mini-lab-controls">{["ssang", "so", "va", "ng6", "人"].map(example => <button key={example} type="button" onClick={() => change(example)}>{example}</button>)}</div>
+    <div className="dictionary-examples mini-lab-controls">{[initialQuery, "so", "va", "ng6", "人"].map(example => <button key={example} type="button" onClick={() => change(example)}>{example}</button>)}</div>
     <p className="mini-help">{zh ? "聲調可省略；加 1–8 可篩選聲調。也可用漢字反查讀音。" : "Tones are optional; add 1–8 to filter. Search a character to see its readings."}</p>
     <p className="dictionary-count" aria-live="polite">{data ? `${data.source.entries.length.toLocaleString()} ${zh ? "條原始字詞" : "source entries"} · ${candidates.length} ${zh ? "項符合" : "matches"}` : failed ? (zh ? "字典暫時無法載入；可開啟完整專案。" : "Dictionary unavailable; open the full project below.") : (zh ? "載入原始字典中…" : "Loading the source dictionaries…")}</p>
     <div className="dictionary-candidates mini-lab-controls" aria-label={zh ? "字典候選" : "Dictionary candidates"}>{shown.map(entry => <button type="button" key={entry.word + entry.code} className="dictionary-candidate" onClick={() => pick(entry)} aria-label={`${zh ? "選擇" : "Choose"} ${entry.word}, ${entry.code}`}><strong>{entry.word}</strong><span>{entry.code.replace(/[1-8]/g, digit => "⁰¹²³⁴⁵⁶⁷⁸"[Number(digit)])}</span></button>)}{data && !shown.length && <p className="mini-help">{query.trim() ? (zh ? "沒有符合項目；試試 so、ssang 或漢字。" : "No matches. Try so, ssang, or a Chinese character.") : (zh ? "輸入讀音開始查詢。" : "Enter a reading to start.")}</p>}</div>

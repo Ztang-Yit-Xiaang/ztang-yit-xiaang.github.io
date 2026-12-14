@@ -1,27 +1,38 @@
 ---
-title: "When passing tests is not the same as solver readiness"
+title: "Two solvers agree. Did either solve the problem?"
 date: 2026-09-29
 tags:
   - research notes
 ---
 
-A numerical solver can pass a test suite while still failing a separate numerical-quality requirement. That distinction has become central to my Torch-OSQP work with PyGRANSO.
+Suppose two solvers both return 0.99 for minimizing $x^2$ subject to $x\ge1$. If I subtract their answers, I get zero. If I subtract the returned point from the lower bound, I get 0.01. Which number should go into the test?
 
-## Three questions I keep separate
-**Implementation fidelity:** do the translated update steps and failure paths match the intended source behavior?
+## Write down two assertions
 
-**Numerical quality:** do the returned solutions satisfy the independently checked tolerances on the cases that matter?
+I want both. The first asks whether a translation matches its reference. The second checks the constraint on the original problem. With a feasibility tolerance of 0.001 in these units, both answers fail. The numbers here are a hand example.
 
-**Release readiness:** is the implementation suitable for its advertised users, workloads, and platforms?
+## What I keep in the Torch-OSQP record
 
-These questions need different evidence. A source comparison can explain an update rule. A fixed-seed campaign can test a bounded set of cases. Neither automatically establishes general release readiness.
+I keep the input, backend, status, residuals and polishing choice together. The earlier dense audit had an unresolved float64 acceptance check with explicit polishing. That qualification belongs to that audit. The project page and PR #65 give the later scope. A passing comparison alone cannot decide whether to release a solver.
 
-## What the current work supports
-The local audit closes a defined dense translation scope. It also retains an unresolved explicit-polishing float64 numerical-acceptance gate. The useful outcome is a clearer account of what works, what was tested, and what remains unresolved.
+## A feasible answer can still fail
 
-Dense LU and sparse QDLDL can represent the same KKT equations without following identical floating-point trajectories. Comparing them requires care about scaling, ordering, stopping decisions, and output contracts.
+Keep the same problem and try $x=1.1$. Feasibility now passes. Write the constraint as $1-x\le0$ and introduce a nonnegative multiplier $\lambda$. The Lagrangian is $x^2+\lambda(1-x)$. Its two remaining tests are
 
-## The engineering lesson
-I want a solver to return an answer with an inspectable path to it. That includes visible failure behavior and numerical limitations. The QP solve here is not a differentiable layer; PyGRANSO computes objective and constraint gradients before constructing it.
+$$
+2x-\lambda=0,\qquad\lambda(1-x)=0.
+$$
 
-[Project case study](/portfolio/osqp-method-in-torch/) · [Public reference branch](https://github.com/Ztang-Yit-Xiaang/PyGRANSO/tree/feature/torch-osqp-dense-reference)
+Stationarity would require $\lambda=2.2$, while a slack constraint forces $\lambda=0$. No multiplier can satisfy both. At $x=1$, $\lambda=2$ passes both and convexity certifies the minimum.
+
+This gives me three hand-checkable cases for a test suite. At 0.99 I expect a feasibility complaint under the stated tolerance. At 1.1 I expect an optimality complaint. At 1 I expect both tests to pass with the right dual value. A status string cannot distinguish a broken checker from a genuine solution. The cases above are examples of what to check, separate from project acceptance records.
+
+**Make a prediction**　Can two different outputs both be optimal?
+
+<details><summary>Compare reasoning</summary>
+<p>Yes. Minimize a constant on [0, 1]. Any feasible point works. Compare feasibility, objective and optimality conditions before demanding the same coordinates.</p>
+</details>
+
+### Further reading
+
+[Project notes](/portfolio/osqp-method-in-torch/) · [PyGRANSO](https://github.com/Ztang-Yit-Xiaang/PyGRANSO) · [PR #65](https://github.com/sun-umn/PyGRANSO/pull/65) · [Reference branch](https://github.com/Ztang-Yit-Xiaang/PyGRANSO/tree/feature/torch-osqp-dense-reference)

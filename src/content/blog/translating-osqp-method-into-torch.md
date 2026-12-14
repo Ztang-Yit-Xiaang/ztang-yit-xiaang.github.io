@@ -1,5 +1,5 @@
 ---
-title: "Early Notes on Translating OSQP-Style Optimization into Torch"
+title: "Where would you look for the first wrong digit?"
 date: 2026-05-24
 permalink: /blog/translating-osqp-method-into-torch/
 tags:
@@ -9,15 +9,35 @@ tags:
   - nonconvex optimization
 ---
 
-This summer, I am also working as a **research assistant with Ju Sun** on translating OSQP-style optimization machinery into **Torch/PyTorch**. The current public version of this thread is more specific: a PyGRANSO Torch OSQP dense reference adapter with explicit backend policy and fallback behavior.
+Working on the Torch translation with Ju Sun, I find a final objective gap difficult to debug. By that point the linear solve, projection and dual update have already passed numbers back and forth. I would rather start with one shared input.
 
-I think this is an interesting kind of translation. It is not just translating code from one language to another. It is translating a numerical optimization routine into the computational style of modern ML systems: tensor operations, dense linear algebra, numerical contracts, and experiments that can live close to model code.
+## Freeze the value before projection
 
-The project is especially relevant for nonconvex optimization research because many ML problems are already written in PyTorch, while many mature optimization methods come from a different software ecosystem. A Torch implementation can make it easier to test algorithmic ideas, compare update rules, and study how solver-like routines behave inside nonconvex experimental pipelines.
+Take a box with bounds [0, 2] and [−1, 1]. Feed the projection the vector $(2.4,-1.2)$. It must return $(2,-1)$. Now suppose both implementations return that same vector. Have I checked the preceding solve?
 
-At this stage, I am treating the work as an implementation and research translation effort rather than a claim of a finished general-purpose solver. The immediate value is in making the method readable in Torch, understanding which pieces map naturally onto tensor code, and identifying where numerical optimization and ML software design push against each other.
+## A projection can hide a discrepancy
 
-The local research folder now includes a Torch-native OSQP proposal and OSQP reference notes, and the public PyGRANSO branch now provides the better source of truth. I keep this older post as a snapshot of the initial motivation; the updated build note is [PyGRANSO Torch OSQP Dense Reference Notes](/blog/pygranso-torch-osqp-dense-reference-notes/).
+Inputs $(2.4,-1.2)$ and $(2.1,-3)$ produce the same projection. So I compare the right-hand side and linear solution before checking the projected state and dual update. Dense LU and sparse factorizations can follow different floating-point paths. This example tells me where to look first.
 
-## September 2026 update
-The QP solve itself is not differentiated through. See the [current validation note](/blog/solver-validation-and-release-readiness/) for the distinction between implementation fidelity, numerical quality, and release readiness.
+## A difference the dual step remembers
+
+Use a scalar penalty $\rho=2$ and start the dual variable at zero. In this stripped-down splitting step, let $w$ be the relaxed input before adding the scaled dual, and $z$ its box projection. The dual increment is $\rho(w-z)$. For the two candidates above, one gives $(0.8,-0.4)$ and the other gives $(0.2,-4)$. The projected points agree. The next right-hand sides can already disagree.
+
+This also explains what I would log. Write $Kx=b$ for the linear system of the current iteration. For a computed $\hat x$, one scale-aware residual is
+
+$$
+\frac{\|b-K\hat x\|_\infty}
+{\|K\|_\infty\|\hat x\|_\infty+\|b\|_\infty}.
+$$
+
+When the scale vanishes I check the absolute residual directly. If both implementations solve their own systems accurately but received different $b$, I move upstream. If they received identical $K,b$, a small residual can still coexist with a large solution discrepancy for an ill-conditioned matrix. I would check sensitivity before attributing the gap to a rounding convention. These numbers illustrate the diagnostic, not a measured solver discrepancy.
+
+**Make a prediction**　Can matching final objectives prove the states matched?
+
+<details><summary>Compare reasoning</summary>
+<p>No. Even x² takes the same value at opposite signs. The state and its residuals carry information the objective discards.</p>
+</details>
+
+### Further reading
+
+[Project notes](/portfolio/osqp-method-in-torch/) · [Torch OSQP](/blog/pygranso-torch-osqp-dense-reference-notes/) · [Solver validation](/blog/solver-validation-and-release-readiness/)

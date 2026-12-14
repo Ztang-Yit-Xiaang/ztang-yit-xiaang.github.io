@@ -5,25 +5,15 @@ permalink: /portfolio/wenzhounese-input-method
 date: 2025-01-01
 ---
 
-這項專案開發**以 Rime 為基礎的溫州話與瑞安話輸入法**，關注資源較少的南部吳語在計算環境中的使用。
+## 聽得懂，怎麼打出來？
 
-工作包含公開的瑞安話輸入法，以及本機的溫州話／瑞安話擴充，涵蓋拼音方案、詞庫、模糊音支援、簡繁輸出選項與拼音反查。
+知道一個字怎麼唸，還要知道鍵盤上怎麼拼。在[瑞安話拼寫指南](https://github.com/Ztang-Yit-Xiaang/Ruianese_Typing_Method#pinyin-policy)裡，國際音標 `o` 寫成 `o`，而 `ɔ` 寫成 `oe`。輸入法保留了兩個音的差別，聲調可以用 1 到 8 的數字標記。下面可以試打「人」字。
 
-主要工作包括：
+## 詞條怎麼來？
 
-- 溫州話與瑞安話的語音轉寫系統設計
-- Rime 輸入方案實作
-- 方言詞彙詞庫建置
-- 語音輸入與漢字之間的映射
-- 透過 OCR 與參考書擴充詞庫
-- 經由 Rime 輸入引擎進行跨平台部署
+[國際音標辨識流程](https://github.com/Ztang-Yit-Xiaang/Ruianese_Typing_Method/pull/2)把「原書上印了什麼」和「在鍵盤上如何拼寫」分開。校訂時先確認聲母、韻母和聲調，再由這層標記產生 Rime 欄位。日後調整拼寫規則，仍能保留原始讀音紀錄。
 
-未來方向包含探索**語言模型與大型語言模型工具**，以改善輸入效率與方言處理。
-
-這項專案致力於**少數語言與方言的數位保存**。
-
-## GitHub 原始碼庫
-<i class="fab fa-github"></i> [在 GitHub 檢視](https://github.com/Ztang-Yit-Xiaang/Ruianese_Typing_Method)
+[溫州話擴充](https://github.com/Ztang-Yit-Xiaang/rime-wenzhounese-ruian-extension)建立在原有的溫州話 Rime 專案上，支援模糊音、發音反查，以及繁簡字形切換。
 
 ## 試用已實作的輸入法
 

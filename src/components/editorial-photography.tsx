@@ -5,8 +5,9 @@ import { getResumeData, t, type Locale } from "@/lib/i18n";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
-import { Calendar, ChevronLeft, ChevronRight, Expand, MapPin } from "lucide-react";
+import { Calendar, ChevronLeft, ChevronRight, Expand, MapPin, LayoutGrid, GalleryHorizontal } from "lucide-react";
 import type { PhotographyItem } from "@/data/resume";
+import { useGalleryState } from "@/components/use-gallery-state";
 import {
   Dialog,
   DialogContent,
@@ -17,8 +18,9 @@ import {
 
 
 // Keep the last loaded photograph beneath the incoming image; slow loads never flash black.
-function LightboxImage({ photo, animate }: { photo: PhotographyItem; animate: boolean }) {
+function LightboxImage({ photo, animate, locale }: { photo: PhotographyItem; animate: boolean; locale: Locale }) {
   const [displayed, setDisplayed] = useState<PhotographyItem | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
   const current = useRef<HTMLImageElement>(null);
   const fade = useRef<Animation | null>(null);
   const previous = displayed && displayed.image !== photo.image ? displayed : null;
@@ -33,31 +35,48 @@ function LightboxImage({ photo, animate }: { photo: PhotographyItem; animate: bo
     };
   }, []);
 
-  // Stable keys preserve the loaded image node, even when the browser cache is disabled.
-  return (previous ? [previous, photo] : [photo]).map(item => {
+  if (failed === photo.image) return <div className="lightbox-error" role="status">
+    <span>{locale === "en" ? "This photograph couldn’t load." : "這張照片無法載入。"}</span>
+    <button type="button" onClick={() => setFailed(null)}>{locale === "en" ? "Try again" : "重新載入"}</button>
+  </div>;
+
+  // Stable keys preserve the last print until the next one finishes loading.
+  const images = (previous ? [previous, photo] : [photo]).map(item => {
     const incoming = item.image === photo.image;
-    return <Image key={item.image} ref={incoming ? current : undefined} src={item.image}
-      alt={incoming ? item.alt ?? item.title : ""} aria-hidden={incoming ? undefined : true} fill
-      sizes="(max-width: 1024px) 100vw, 1024px"
-      className={`object-contain ${incoming && previous ? "lightbox-incoming" : ""}`}
-      onLoad={event => {
-        const image = event.currentTarget;
-        if (!incoming || current.current !== image) return;
-        fade.current?.cancel();
-        if (!previous || !animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          setDisplayed(photo);
-          return;
-        }
-        const animation = image.animate([{ opacity: 0 }, { opacity: 1 }], {
-          duration: 180, easing: getComputedStyle(image).getPropertyValue("--motion-settle").trim(), fill: "forwards",
-        });
-        fade.current = animation;
-        animation.finished.then(() => {
-          if (current.current === image && image.isConnected) setDisplayed(photo);
-        }, () => { /* Navigation or a rapid image change cancels the old transition. */ });
-      }}
-    />;
+    // The original JPEG/PNG set has 1200px WebP prints. They cover the
+    // 1160 × 780 lightbox at 1x without decoding the full camera file.
+    return <picture className="absolute inset-0" key={item.image}>
+      {/\.(jpe?g|png)$/i.test(item.image) && <source media="(max-resolution: 1dppx)" srcSet={item.thumbnail} />}
+      <Image ref={incoming ? current : undefined} src={item.image}
+        alt={incoming ? item.alt ?? item.title : ""} aria-hidden={incoming ? undefined : true} fill
+        sizes="(max-width: 1024px) 100vw, 1024px"
+        className={`object-contain ${incoming && previous ? "lightbox-incoming" : ""}`}
+        onError={event => { if (current.current === event.currentTarget) setFailed(item.image); }}
+        onLoad={event => {
+          const image = event.currentTarget;
+          if (!incoming || current.current !== image) return;
+          fade.current?.cancel();
+          if (!previous || !animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            setDisplayed(photo);
+            return;
+          }
+          const animation = image.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 180, easing: getComputedStyle(image).getPropertyValue("--motion-settle").trim(), fill: "forwards",
+          });
+          fade.current = animation;
+          animation.finished.then(() => {
+            if (current.current === image && image.isConnected) setDisplayed(photo);
+          }, () => { /* Navigation or a rapid image change cancels the old transition. */ });
+        }}
+      />
+    </picture>;
   });
+  return <>
+    {images}
+    {displayed?.image !== photo.image && <span className="lightbox-loading" key={photo.image} role="status">
+      {locale === "en" ? "Loading photograph…" : "正在載入照片…"}
+    </span>}
+  </>;
 }
 
 function PhotoCard({
@@ -68,7 +87,7 @@ function PhotoCard({
 }: {
   photo: PhotographyItem;
   index: number;
-  onOpen: (index: number, trigger: HTMLButtonElement) => void;
+  onOpen: (index: number, trigger: HTMLButtonElement, animate: boolean) => void;
   locale?: Locale;
 }) {
   const alt = photo.alt ?? photo.title;
@@ -76,38 +95,44 @@ function PhotoCard({
   return (
     <button
       type="button"
-      onClick={(event) => onOpen(index, event.currentTarget)}
+      onClick={(event) => onOpen(index, event.currentTarget, event.detail > 0)}
       aria-label={t(locale,`Open ${photo.title} in the photography lightbox`)}
-      className="photo-gallery-card group relative block w-full overflow-hidden rounded-[1.6rem] bg-zinc-200 text-left shadow-xs outline-hidden ring-offset-2 focus-visible:ring-2 focus-visible:ring-cinnabar dark:bg-slate-900 aspect-[4/5]"
+      aria-haspopup="dialog"
+      className="photo-gallery-card group"
     >
       <Image
         src={photo.thumbnail}
         draggable={false}
         alt={t(locale,alt)}
         fill
-        sizes="(max-width: 700px) 80vw, 460px"
+        sizes="(max-width:700px) 94vw, (max-width:1100px) 55vw, 680px"
         style={{ objectPosition: photo.objectPosition ?? "center" }}
         className="photo-gallery-image object-cover"
       />
-      <div className={`absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 ${photo.overlayLabel ? "to-black/45" : "to-black/10"}`} />
+      <span className="photo-loupe" aria-hidden="true">
+        <Image src={photo.thumbnail} alt="" fill draggable={false} sizes="(max-width:700px) 94vw, (max-width:1100px) 55vw, 680px"
+          className="object-cover" style={{objectPosition:photo.objectPosition ?? "center"}} />
+      </span>
+      <span className="print-shade" aria-hidden="true" />
+      <span className="print-light" aria-hidden="true" />
 
       {photo.overlayLabel && (
-        <span className="font-handwritten absolute left-6 top-4 -rotate-3 text-6xl leading-none text-white drop-shadow-lg sm:left-8 sm:top-6 sm:text-7xl lg:text-8xl">
+        <span className="font-handwritten gallery-script">
           {photo.overlayLabel}
         </span>
       )}
 
-      <div className="gallery-caption absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 text-white sm:p-7">
+      <div className="gallery-caption">
         <div className="min-w-0 space-y-1">
-          <p className="text-lg font-semibold tracking-tight sm:text-xl">
+          <p className="print-title">
             {photo.title}
           </p>
-          <p className="flex items-center gap-1.5 text-xs text-white/80">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-cinnabar" aria-hidden="true" />
+          <p className="print-location">
+            <MapPin size={13} aria-hidden="true" />
             <span className="truncate">{photo.location}</span>
           </p>
         </div>
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/30 bg-black/20 backdrop-blur-xs transition group-hover:bg-white group-hover:text-black">
+        <span className="gallery-expand">
           <Expand className="h-4 w-4" aria-hidden="true" />
         </span>
       </div>
@@ -211,10 +236,26 @@ function PhotoReel({ children, count, locale }: { children: ReactNode; count: nu
 
 export function EditorialPhotography({ preview = false, locale = "en" }: { preview?: boolean; locale?: Locale }) {
 const photographs=getResumeData(locale).photography as PhotographyItem[];
-  const [activeCategory, setActiveCategory] = useState<"all" | "places" | "portraits">("all");
+  const [{ activeCategory, reel }, setView] = useGalleryState("atlasPhotos", { activeCategory: "all", reel: false });
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const openingTrigger = useRef<HTMLButtonElement | null>(null);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [origin, setOrigin] = useState("");
   const [animatePhoto, setAnimatePhoto] = useState(false);
+  const strip = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const row = strip.current;
+    const thumb = row?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!row || !thumb) return;
+    const smooth = animatePhoto && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row.scrollTo({
+      left: thumb.offsetLeft - (row.clientWidth - thumb.offsetWidth) / 2,
+      behavior: smooth ? "smooth" : "instant",
+    });
+    if (row.contains(document.activeElement)) thumb.focus({ preventScroll: true });
+  }, [selectedIndex, animatePhoto]);
 
   const featuredIndex = Math.max(
     photographs.findIndex((photograph) => photograph.featured),
@@ -233,124 +274,104 @@ const photographs=getResumeData(locale).photography as PhotographyItem[];
   const reelIndexes = categoryIndexes.slice(0, preview ? 5 : undefined);
   const selectedPhoto = selectedIndex === null ? null : photographs[selectedIndex];
 
-  const openPhoto = (index: number, trigger: HTMLButtonElement) => {
+  const openPhoto = (index: number, trigger: HTMLButtonElement, animate: boolean) => {
+    const box = trigger.getBoundingClientRect();
+    setOrigin(animate ? `${100 * (box.left + box.width / 2) / innerWidth}% ${100 * (box.top + box.height / 2) / innerHeight}%` : "");
     openingTrigger.current = trigger;
+    setAnimatePhoto(false);
     setSelectedIndex(index);
+    setLightboxOpen(true);
   };
 
   function moveLightbox(direction: -1 | 1, animate = false) {
     setAnimatePhoto(animate);
     setSelectedIndex((current) => {
       if (current === null) return null;
-      const currentPosition = categoryIndexes.indexOf(current);
-      return categoryIndexes[(currentPosition + direction + categoryIndexes.length) % categoryIndexes.length];
+      const currentPosition = reelIndexes.indexOf(current);
+      return reelIndexes[(currentPosition + direction + reelIndexes.length) % reelIndexes.length];
     });
   }
 
-  const handleOpenChange = (open: boolean) => {
-    if (open) return;
-    setSelectedIndex(null);
-    window.requestAnimationFrame(() => openingTrigger.current?.focus());
-  };
-
+  const cards = reelIndexes.map(index => <div className="photo-reel-item" key={photographs[index].image}>
+    <PhotoCard locale={locale} photo={photographs[index]} index={index} onOpen={openPhoto} />
+  </div>);
 
   return (
-    <section aria-labelledby="photography-heading" className="space-y-8">
-
-      {/* Header & Category Tabs */}
-      <div className="flex flex-col gap-6 border-b border-zinc-200 pb-6 dark:border-slate-800 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-cinnabar">
-            {t(locale,"Visual journal / 攝影日誌")}</p>
-          <h2
-            id="photography-heading"
-            className="text-3xl font-semibold tracking-tight sm:text-4xl"
-          >
-            {t(locale,"Places, people, and quiet distances.")}</h2>
-          <p className="max-w-xl text-sm leading-relaxed text-zinc-500 dark:text-slate-400">
-            {t(locale,"Photographs from China and the United States: coastlines, canyon light, city passages, and the small details that make a place memorable.")}</p>
+    <section aria-label={t(locale,"Photography")}>
+      <div className="photo-tools">
+        <div className="photo-filters" role="group" aria-label={t(locale,"Photography")}>
+          {(["all","places","portraits"] as const).map(category => {
+            const count = category === "all" ? photographs.length :
+              photographs.filter(photo => (photo.category ?? "places") === category).length;
+            const label = {all: "All Photos", places: "Places", portraits: "Portraits"}[category];
+            return <button key={category} type="button" aria-pressed={category === activeCategory}
+              onClick={() => setView({ activeCategory: category })}>{t(locale,label)} <span>{count}</span></button>;
+          })}
         </div>
-
-        {/* Filter Badges */}
-        <div className="flex flex-wrap gap-2">
-          <button
-            aria-pressed={activeCategory === "all"}
-            onClick={() => setActiveCategory("all")}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-colors ${
-              activeCategory === "all"
-                ? "bg-cinnabar text-white shadow-xs"
-                : "bg-zinc-100 hover:bg-zinc-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-zinc-700 dark:text-slate-300"
-            }`}
-          >
-            {t(locale,"All Photos")} {locale==="en"?"(":"（"}{photographs.length}{locale==="en"?")":"）"}
+        <div className="photo-views">
+          <button type="button" title={t(locale,"Grid view")} aria-label={t(locale,"Grid view")} aria-pressed={!reel} onClick={() => setView({ reel: false })}>
+            <LayoutGrid size={18} aria-hidden="true" />
           </button>
-          <button
-            aria-pressed={activeCategory === "places"}
-            onClick={() => setActiveCategory("places")}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-colors ${
-              activeCategory === "places"
-                ? "bg-cinnabar text-white shadow-xs"
-                : "bg-zinc-100 hover:bg-zinc-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-zinc-700 dark:text-slate-300"
-            }`}
-          >
-            {t(locale,"Places")} {locale==="en"?"(":"（"}{photographs.filter((p) => (p.category ?? "places") === "places").length}{locale==="en"?")":"）"}
-          </button>
-          <button
-            aria-pressed={activeCategory === "portraits"}
-            onClick={() => setActiveCategory("portraits")}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-colors ${
-              activeCategory === "portraits"
-                ? "bg-cinnabar text-white shadow-xs"
-                : "bg-zinc-100 hover:bg-zinc-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-zinc-700 dark:text-slate-300"
-            }`}
-          >
-            {t(locale,"Portraits")} {locale==="en"?"(":"（"}{photographs.filter((p) => p.category === "portraits").length}{locale==="en"?")":"）"}
+          <button type="button" title={t(locale,"Filmstrip view")} aria-label={t(locale,"Filmstrip view")} aria-pressed={reel} onClick={() => setView({ reel: true })}>
+            <GalleryHorizontal size={19} aria-hidden="true" />
           </button>
         </div>
       </div>
-
-      <p className="sr-only" aria-live="polite">{locale==="en" ? filteredIndexes.length+" photographs in "+activeCategory+"." : "共 "+filteredIndexes.length+" 張照片。"}</p>
-      <PhotoReel key={activeCategory} count={reelIndexes.length} locale={locale}>
-        {reelIndexes.map(index => <div className="photo-reel-item" key={photographs[index].image}>
-          <PhotoCard locale={locale} photo={photographs[index]} index={index} onOpen={openPhoto} />
-        </div>)}
-      </PhotoReel>
+      <p className="sr-only" aria-live="polite">{locale==="en" ? reelIndexes.length+" photographs in "+activeCategory+"." : "共 "+reelIndexes.length+" 張照片。"}</p>
+      {reel ? <PhotoReel key={activeCategory} count={reelIndexes.length} locale={locale}>{cards}</PhotoReel>
+        : <div key={activeCategory} className="contact-sheet">{cards}</div>}
 
       {/* Lightbox Dialog */}
-      <Dialog open={selectedIndex !== null} onOpenChange={handleOpenChange}>
+      <Dialog open={lightboxOpen} onOpenChange={setLightboxOpen}
+        onOpenChangeComplete={open => { if (!open) setSelectedIndex(null); }}>
         {selectedPhoto && (
-          <DialogContent closeLabel={t(locale,"Close")}
+          <DialogContent closeLabel={t(locale,"Close")} finalFocus={openingTrigger}
+            data-animated={origin ? "true" : undefined} style={{ transformOrigin: origin }}
             onKeyDown={(event) => {
+              if (event.altKey || event.ctrlKey || event.metaKey) return;
               if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
                 event.preventDefault();
                 moveLightbox(event.key === "ArrowLeft" ? -1 : 1);
               }
             }}
-            className="photo-lightbox max-h-[90svh] overflow-y-auto border-0 bg-black p-0 text-white sm:max-w-5xl">
-            <div className="relative min-h-[48vh] w-full bg-black sm:min-h-[68vh]">
-              <LightboxImage photo={{ ...selectedPhoto, alt: t(locale,selectedPhoto.alt ?? selectedPhoto.title) }} animate={animatePhoto} />
-              <button
-                type="button"
-                onClick={event => moveLightbox(-1, event.detail > 0)}
-                aria-label={t(locale,"View previous photograph")}
-                className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white outline-hidden backdrop-blur-xs transition hover:bg-white hover:text-black focus-visible:ring-2 focus-visible:ring-white motion-reduce:transition-none sm:left-5"
-              >
-                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={event => moveLightbox(1, event.detail > 0)}
-                aria-label={t(locale,"View next photograph")}
-                className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white outline-hidden backdrop-blur-xs transition hover:bg-white hover:text-black focus-visible:ring-2 focus-visible:ring-white motion-reduce:transition-none sm:right-5"
-              >
-                <ChevronRight className="h-5 w-5" aria-hidden="true" />
-              </button>
+            className="photo-lightbox">
+            <div className="lightbox-stage"
+              onTouchStart={event => {
+                const point = event.touches[0];
+                touchStart.current = event.touches.length === 1 ? { x: point.clientX, y: point.clientY } : null;
+              }}
+              onTouchEnd={event => {
+                if (!touchStart.current) return;
+                const point = event.changedTouches[0];
+                const dx = point.clientX - touchStart.current.x;
+                if (Math.abs(dx) > Math.max(48, Math.abs(point.clientY - touchStart.current.y))) moveLightbox(dx < 0 ? 1 : -1, true);
+                touchStart.current = null;
+              }}>
+              <LightboxImage locale={locale} photo={{ ...selectedPhoto, alt: t(locale,selectedPhoto.alt ?? selectedPhoto.title) }} animate={animatePhoto} />
+            </div>
+            <div className="lightbox-nav">
+              <button type="button" onClick={event => moveLightbox(-1, event.detail > 0)}
+                aria-label={t(locale,"View previous photograph")}><ChevronLeft size={20} /></button>
+              <div className="lightbox-strip" ref={strip} role="group" aria-label={t(locale,"Filmstrip view")}>
+                {reelIndexes.map(index => {
+                  const photo = photographs[index];
+                  const active = selectedIndex === index;
+                  return <button type="button" key={photo.image} tabIndex={active ? 0 : -1}
+                    aria-label={photo.title} aria-current={active || undefined}
+                    onClick={event => { setAnimatePhoto(event.detail > 0); setSelectedIndex(index); }}>
+                    <Image src={photo.thumbnail} alt="" width={76} height={54} draggable={false} />
+                  </button>;
+                })}
+              </div>
+              <button type="button" onClick={event => moveLightbox(1, event.detail > 0)}
+                aria-label={t(locale,"View next photograph")}><ChevronRight size={20} /></button>
             </div>
             <DialogHeader
               aria-live="polite"
-              className="space-y-3 bg-black px-6 pb-6 text-left sm:px-8"
+              className="lightbox-caption"
             >
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-zinc-400">
+              <div className="lightbox-meta">
+                <span>{reelIndexes.indexOf(selectedIndex!) + 1} / {reelIndexes.length}</span>
                 <span className="flex items-center gap-1.5">
                   <MapPin className="h-3.5 w-3.5 text-cinnabar" aria-hidden="true" />
                   {selectedPhoto.location}
@@ -360,10 +381,10 @@ const photographs=getResumeData(locale).photography as PhotographyItem[];
                   {selectedPhoto.date}
                 </span>
               </div>
-              <DialogTitle className="text-2xl font-semibold text-white">
+              <DialogTitle>
                 {selectedPhoto.title}
               </DialogTitle>
-              <DialogDescription className="max-w-3xl leading-relaxed text-zinc-300">
+              <DialogDescription>
                 {selectedPhoto.description}
               </DialogDescription>
             </DialogHeader>

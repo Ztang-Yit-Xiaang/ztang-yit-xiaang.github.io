@@ -5,26 +5,15 @@ permalink: /portfolio/wenzhounese-input-method
 date: 2025-01-01
 ---
 
-This project develops **Rime-based input methods for Wenzhounese and Rui’anese language technology**, with a focus on computational access for underrepresented Southern Wu varieties.
+## From a sound to a keystroke
 
-The work includes a public Rui’anese typing method and a local Wenzhounese/Rui’an extension built around phonetic schemas, dictionary files, fuzzy-sound support, simplified/traditional output options, and pinyin reverse lookup.
+A reader who knows how to say a word still needs to know what to type. In the [Rui’anese spelling guide](https://github.com/Ztang-Yit-Xiaang/Ruianese_Typing_Method#pinyin-policy), IPA `o` maps to `o`, while `ɔ` maps to `oe`. The keyboard distinguishes these sounds and accepts tone numbers from 1 to 8. Try the word for “person” below.
 
-Major components include:
+## Where dictionary entries come from
 
-- Design of phonetic transcription systems for Wenzhounese and Rui’anese
-- Rime input schema implementation
-- Dictionary construction for dialectal vocabulary
-- Mapping between phonetic input and Chinese characters
-- OCR- and reference-book-supported dictionary expansion
-- Cross-platform deployment through the Rime input method engine
+The [IPA recognition workflow](https://github.com/Ztang-Yit-Xiaang/Ruianese_Typing_Method/pull/2) separates reading a printed symbol from choosing how to spell it on a keyboard. The review step checks the initial, final and tone. Rime fields are then derived from those labels. A spelling correction can be made without changing what the source says.
 
-Future directions include exploring **language models and LLM-based tools** to improve typing efficiency and dialect processing.
-
-The project contributes to the **digital preservation of minority languages and dialects**.
-
-## GitHub Repository
-
-<i class="fab fa-github"></i> [View on GitHub](https://github.com/Ztang-Yit-Xiaang/Ruianese_Typing_Method)
+The [Wenzhounese extension](https://github.com/Ztang-Yit-Xiaang/rime-wenzhounese-ruian-extension) builds on the existing Wenzhounese Rime project. It supports fuzzy spelling, pronunciation lookup and switching between traditional and simplified characters.
 
 ## Try the implemented keyboard
 

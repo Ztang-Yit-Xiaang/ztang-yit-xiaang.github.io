@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import Image from "next/image";
 import catalog from "@/data/project-evidence.json";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import { ProjectTeaser } from "@/components/project-teaser";
 import { ParticlePlayground } from "@/components/particle-playground";
 import type { Locale } from "@/lib/i18n";
@@ -34,6 +35,8 @@ function OriginalFigures({ entry, zh }: { entry: Entry; zh: boolean }) {
     const ix=(event.clientX-box.left-(box.width-cw)/2)/cw,iy=(event.clientY-box.top-(box.height-ch)/2)/ch;
     if(ix<0||ix>1||iy<0||iy>1){if(panel.current)panel.current.dataset.inspecting="false";return;}inspect(ix,iy);
   };
+  const moveFigure = (step: number) => setIndex(current => (current + step + images.length) % images.length);
+  const label = zh ? image.labelZh : image.label;
   return <div className="evidence-figures">
     <div className="evidence-figure-tabs demo-controls" aria-label={zh?"原始圖表":"Original figures"}>{images.map((item,i)=><button type="button" key={item.src} aria-pressed={index===i} onClick={()=>{setIndex(i);if(panel.current)panel.current.dataset.inspecting="false";}}>{zh?item.labelZh:item.label}</button>)}</div>
     <div ref={panel} className="evidence-image" tabIndex={0} role="group" aria-label={zh?"方向鍵檢視原圖細節；磁場影格可用下方滑桿切換。":"Arrow keys inspect original image details. Magnetic frames can also be selected below."} onPointerMove={pointer} onPointerDown={pointer} onPointerLeave={()=>{if(panel.current)panel.current.dataset.inspecting="false";}} onKeyDown={event=>{const delta:Record<string,[number,number]>={ArrowLeft:[-.08,0],ArrowRight:[.08,0],ArrowUp:[0,-.08],ArrowDown:[0,.08]};if(delta[event.key]){event.preventDefault();const [x,y]=delta[event.key];inspect(Math.max(0,Math.min(1,point.current.x+x)),Math.max(0,Math.min(1,point.current.y+y)));}if(event.key==="Escape"&&panel.current)panel.current.dataset.inspecting="false";}}>
@@ -41,8 +44,25 @@ function OriginalFigures({ entry, zh }: { entry: Entry; zh: boolean }) {
       <div ref={lens} className="evidence-lens" aria-hidden="true" />
     </div>
     {entry.frameCount&&<label className="evidence-frame-control demo-controls">{zh?"原始影格":"Saved frame"}: {index<entry.frameCount?(zh?image.labelZh:image.label):(zh?"其他圖表":"Other figure")}<input aria-label={zh?"原始磁場影格":"Saved magnetic frame"} type="range" min="0" max={entry.frameCount-1} step="1" value={Math.min(index,entry.frameCount-1)} onChange={event=>setIndex(Number(event.target.value))}/></label>}
-    <div className="evidence-figure-foot"><span>{entry.frameCount&&index<entry.frameCount?(zh?"移動滑鼠切換原始影格":"Move across the image to scrub saved frames"):(zh?"移動滑鼠或使用方向鍵檢視細節":"Hover or use arrow keys to inspect details")}</span><button className="demo-controls" type="button" onClick={()=>dialog.current?.showModal()}>{zh?"放大原圖":"Open full figure"}</button><a href={image.source} target="_blank" rel="noreferrer">{zh?"原始產物 ↗":"Original artifact ↗"}</a></div>
-    <dialog ref={dialog} className="evidence-dialog" aria-label={zh?image.labelZh:image.label}><button type="button" className="evidence-dialog-close" onClick={()=>dialog.current?.close()}>{zh?"關閉":"Close"} ×</button><Image src={image.src} alt={zh?image.labelZh:image.label} width={image.width} height={image.height} sizes="95vw" style={{width:"100%",height:"auto"}}/></dialog>
+    <div className="evidence-figure-foot"><span>{entry.frameCount&&index<entry.frameCount?(zh?"移動滑鼠切換原始影格":"Move across the image to scrub saved frames"):(zh?"移動滑鼠或使用方向鍵檢視細節":"Hover or use arrow keys to inspect details")}</span><button className="demo-controls" aria-haspopup="dialog" type="button" onClick={()=>dialog.current?.showModal()}><Expand size={16} aria-hidden="true" />{zh?"放大原圖":"Open full figure"}</button><a href={image.source} target="_blank" rel="noreferrer">{zh?"原始產物 ↗":"Original artifact ↗"}</a></div>
+    <dialog ref={dialog} className="evidence-dialog" aria-label={label}
+      onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}
+      onKeyDown={event => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        moveFigure(event.key === "ArrowRight" ? 1 : -1);
+      }}>
+      <header className="evidence-toolbar">
+        <span aria-live="polite">{label}</span>
+        {images.length > 1 && <>
+          <button type="button" onClick={() => moveFigure(-1)} aria-label={zh ? "上一張圖" : "Previous figure"}><ChevronLeft size={18} /></button>
+          <small>{index + 1} / {images.length}</small>
+          <button type="button" onClick={() => moveFigure(1)} aria-label={zh ? "下一張圖" : "Next figure"}><ChevronRight size={18} /></button>
+        </>}
+        <button type="button" className="evidence-dialog-close" aria-label={zh ? "關閉" : "Close"} onClick={() => dialog.current?.close()}><X size={18} /></button>
+      </header>
+      <Image src={image.src} alt={label} width={image.width} height={image.height} sizes="95vw" />
+    </dialog>
   </div>;
 }
 
@@ -80,9 +100,25 @@ function EmbeddedProject({ entry, zh }: {entry:Entry;zh:boolean}) {
   const frame=()=> <iframe src={entry.embed} title={title} loading="lazy" sandbox={entry.embed?.includes("/project-evidence/vital/")?"allow-scripts allow-forms":"allow-scripts allow-same-origin allow-forms"} allow="fullscreen"/>;
   return <div className="embedded-project">
     {active?frame():<div className="evidence-poster"><Image src={entry.poster!} alt={title} fill sizes="(max-width:700px) 95vw, 650px" style={{objectFit:"contain"}}/></div>}
-    <div className="evidence-embed-controls demo-controls"><button type="button" onClick={()=>setActive(!active)}>{active?(zh?"關閉展示":"Close demo"):(zh?"操作原始介面":"Use actual interface")}</button><button type="button" onClick={()=>{setExpanded(true);dialog.current?.showModal();}}>{zh?"開啟大型展示":"Open larger demo"}</button></div>
-    <a href={entry.embed} target="_blank" rel="noreferrer">{zh?"另開原始展示 ↗":"Open original demo ↗"}</a>
-    <dialog ref={dialog} className="evidence-dialog evidence-app-dialog" aria-label={title} onClose={()=>setExpanded(false)}><button type="button" className="evidence-dialog-close" onClick={()=>dialog.current?.close()}>{zh?"關閉":"Close"} ×</button>{expanded&&frame()}</dialog>
+    <div className="evidence-embed-controls demo-controls">
+      <button type="button" aria-pressed={active} onClick={() => setActive(!active)}>
+        {active ? (zh ? "關閉展示" : "Close demo") : (zh ? "操作原始介面" : "Use actual interface")}
+      </button>
+      <button type="button" aria-haspopup="dialog" onClick={() => { setExpanded(true); dialog.current?.showModal(); }}>
+        <Expand size={16} aria-hidden="true" />{zh ? "開啟大型展示" : "Open larger demo"}
+      </button>
+    </div>
+    <a href={entry.embed} target="_blank" rel="noreferrer">{zh ? "另開原始展示 ↗" : "Open original demo ↗"}</a>
+    <dialog ref={dialog} className="evidence-dialog evidence-app-dialog" aria-label={title}
+      onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}
+      onClose={() => setExpanded(false)}>
+      <header className="evidence-toolbar">
+        <span>{title}</span>
+        <a href={entry.embed} target="_blank" rel="noreferrer" aria-label={zh ? "另開原始展示" : "Open original demo"}><ArrowUpRight size={19} /></a>
+        <button type="button" className="evidence-dialog-close" aria-label={zh ? "關閉" : "Close"} onClick={() => dialog.current?.close()}><X size={18} /></button>
+      </header>
+      {expanded && frame()}
+    </dialog>
   </div>;
 }
 
@@ -91,6 +127,7 @@ export function ProjectAnimation({slug,locale="en",compact=false}:{slug:string;l
   const entry=(catalog as Record<string,Entry>)[slug];
   const host=useRef<HTMLElement>(null);const zh=locale==="zh-Hant";
   useEffect(()=>{if(host.current)host.current.dataset.ready="true";},[]);
+  if (slug==="collision-gradient-descent" || slug==="agy-subagent") return <ProjectTeaser slug={slug} locale={locale} />;
   if(!entry)return null;
   if(entry.kind==="particles")return <ParticlePlayground locale={locale} compact={compact}/>;
   if(slug==="facial-expression-recognition"||slug==="magnetic-pose-estimation")return <div className="project-source-lab-detail">

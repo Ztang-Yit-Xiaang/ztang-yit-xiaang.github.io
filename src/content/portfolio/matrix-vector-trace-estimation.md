@@ -26,6 +26,10 @@ A graph example uses repeated sparse products to estimate the trace of an adjace
 ## What I learned
 Adaptation is a budget decision, not a guarantee of improvement. A pilot consumes queries, estimated spectral structure can be misleading, and gains depend on the matrix and budget. The comparisons retain baseline methods and report error distributions rather than claiming a universal speedup.
 
+## What changes on average?
+
+The [October 22 report update, version 5](https://github.com/Ztang-Yit-Xiaang/Matrix-vector_queries_estimation/blob/main/README.md) adds a conditional result about allocating queries on average. It depends on assumptions about the shape of the mean error curve. Recorded sample averages alone cannot quantify population uncertainty or guarantee that the same split benefits every matrix. I keep the earlier reports below for comparison.
+
 ## Final report
 [Read the final UROP report (PDF)](/files/UROP_Final_Report.pdf)
 

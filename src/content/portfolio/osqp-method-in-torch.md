@@ -18,8 +18,8 @@ Reasonable answers are not evidence: a translation can stop with the same status
 
 Agreement is also not accuracy. On one constructed 2 × 2 linear system with condition number 2.62, the C program and the translation agree in every digit, and both are wrong by 16.7%. Solving the same equations in a different order brings the error down to rounding level. This is a single example, not a rate of failure, but it shows that matching a reference proves the translation is faithful, not that the reference is correct.
 
-## Current result and limits
-On the CPU, **every comparison is identical to C bit for bit**, with polishing off and on. On a problem that cannot be set up, the translation fails as C does, where the earlier dense version returned an answer.
+## What the symposium tests cover
+In the double-precision CPU cases reported on the poster, **the comparisons matched C bit for bit**, with polishing off and on. On a problem that cannot be set up, the translation fails as C does, where the earlier dense version returned an answer. Matching a setup failure still leaves the problem unsolved.
 
 On GPU tensors, status and iteration counts match C and the digits are identical in most cases. The exceptions are the tests that replace the problem matrices between solves, and **those are still open**.
 
@@ -32,6 +32,10 @@ Speed depends on the problem. Measured on one A40 GPU against C on one CPU threa
 These timings describe the solver on its own. **The complete PyGRANSO package with the translation inside it has not been measured yet**, and a comparison with the GPU backend written by the OSQP authors is still to come.
 
 PyGRANSO uses autograd for objective and constraint gradients before forming the QP. **The OSQP solve itself is not an automatically differentiable layer.**
+
+## Which version should I read?
+
+As of December 13, 2026, [my PyGRANSO fork](https://github.com/Ztang-Yit-Xiaang/PyGRANSO) uses the PyTorch translation by default. The direct solver uses AMD ordering and QDLDL factorization. [Upstream proposal #65](https://github.com/sun-umn/PyGRANSO/pull/65) remains open. The earlier dense branch below captures a different stage of the comparison.
 
 [Read the validation note](/blog/solver-validation-and-release-readiness/) · [Earlier dense reference branch](https://github.com/Ztang-Yit-Xiaang/PyGRANSO/tree/feature/torch-osqp-dense-reference)
 

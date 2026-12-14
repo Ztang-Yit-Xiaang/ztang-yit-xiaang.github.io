@@ -4,6 +4,7 @@ import "katex/dist/katex.min.css";
 import "./globals.css";
 import "./world.css";
 import "./bilingual.css";
+import "./study.css";
 import { SiteShell } from "@/components/site-shell";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
@@ -27,8 +28,8 @@ const newsreader = Newsreader({ subsets: ["latin"], style: ["normal", "italic"],
 export const metadata: Metadata = {
   alternates: {canonical:"/", languages:{en:"/","zh-Hant":"/zh/","x-default":"/"}},
   metadataBase: new URL("https://ztang-yit-xiaang.github.io"),
-  title: "Ztang Yit Xiaang (Yixin Chen) | Creative Research Portfolio",
-  description: "Personal website of Ztang Yit Xiaang (Yixin Chen), Data Science student at the University of Minnesota working on randomized algorithms, optimization, scientific computing, and language technology.",
+  title: "Ztang Yit Xiaang (Yixin Chen) | Optimization, math notes & photography",
+  description: "Explore my work in numerical optimization and randomized algorithms at the University of Minnesota, try illustrated math notes, and browse my photographs.",
   authors: [{ name: "Ztang Yit Xiaang (Yixin Chen)" }],
   keywords: [
     "Ztang Yit Xiaang",
@@ -36,13 +37,15 @@ export const metadata: Metadata = {
     "Data Science",
     "Randomized Algorithms",
     "Optimization",
+    "Mathematical proofs",
+    "Gradient descent",
     "Scientific Computing",
     "University of Minnesota",
     "Wenzhounese Language Technology",
   ],
   openGraph: {
-    title: "Ztang Yit Xiaang (Yixin Chen) | Creative Research Portfolio",
-    description: "Data Science student at the University of Minnesota researching randomized linear algebra, numerical optimization, and language technology.",
+    title: "Ztang Yit Xiaang (Yixin Chen) | Optimization, math notes & photography",
+    description: "Research projects, interactive math notes and photographs by a data science student at the University of Minnesota.",
     type: "website",
     locale: "en_US",
   },

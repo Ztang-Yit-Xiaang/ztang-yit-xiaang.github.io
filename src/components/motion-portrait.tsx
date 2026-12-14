@@ -1,14 +1,25 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Pause, Play, RotateCcw } from "lucide-react";
-import { t, type Locale } from "@/lib/i18n";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, Camera, Pause, Play, RotateCcw } from "lucide-react";
+import type { PhotographyItem } from "@/data/resume";
+import { getResumeData, localePath, t, type Locale } from "@/lib/i18n";
 
 // One homepage-only controller keeps content server-rendered and reading routes still.
-export function MotionPortrait({ children, locale }: { children: ReactNode; locale: Locale }) {
+export function MotionPortrait({ prints, locale }: { prints: PhotographyItem[]; locale: Locale }) {
   const portrait = useRef<HTMLElement>(null);
   const replay = useRef<() => void>(() => {});
   const [paused, setPaused] = useState(false);
+  const [index, setIndex] = useState(0);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const photo = prints[index - 1];
+  const count = prints.length + 1;
+  const change = (step: number) => {
+    portrait.current?.style.setProperty("--print-direction", String(step));
+    setIndex(current => (current + step + count) % count);
+  };
 
   useEffect(() => {
     const root = portrait.current?.closest<HTMLElement>(".world");
@@ -28,17 +39,14 @@ export function MotionPortrait({ children, locale }: { children: ReactNode; loca
   useEffect(() => {
     const figure = portrait.current;
     const root = figure?.closest<HTMLElement>(".world");
-    const frame = figure?.querySelector<HTMLElement>(".portrait-frame");
-    const scene = figure?.querySelector<HTMLElement>(".portrait-parallax");
-    if (!figure || !root || !frame || !scene) return;
+    if (!figure || !root) return;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const pointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     const opening = new Set<Animation>();
     const finish = () => { for (const animation of opening) animation.finish(); };
     const playOpening = () => {
       for (const animation of opening) animation.cancel();
       opening.clear();
-      if (preference.matches) return;
+      if (preference.matches || root.dataset.motion === "paused") return;
       const easing = getComputedStyle(root).getPropertyValue("--motion-settle").trim();
       const track = (animation: Animation) => {
         opening.add(animation);
@@ -46,95 +54,89 @@ export function MotionPortrait({ children, locale }: { children: ReactNode; loca
       };
       root.querySelectorAll("#person-name > span").forEach((line, index) => {
         track(line.animate([
-          { opacity: 0.15, transform: "translateY(40px) rotate(2deg)", clipPath: "inset(0 0 100% 0)" },
-          { opacity: 1, transform: "translateY(0) rotate(0)", clipPath: "inset(0 0 0 0)" },
-        ], { duration: 1000, delay: index * 140, easing, fill: "backwards" }));
+          { opacity: 0.4, transform: "translateY(14px)" },
+          { opacity: 1, transform: "none" },
+        ], { duration: 600, delay: index * 70, easing, fill: "backwards" }));
       });
-      track(frame.animate([
-        { opacity: 0.65, transform: "translateY(32px) rotate(-2deg)", clipPath: "inset(16% 0 16% 0)" },
-        { opacity: 1, transform: "translateY(0) rotate(0)", clipPath: "inset(0 0 0 0)" },
-      ], { duration: 1100, delay: 180, easing, fill: "backwards" }));
+      // Compose the opening fan with the current scroll position, including on replay.
+      root.querySelectorAll(".underprint").forEach((sheet, i) => {
+        const side = i === 0 ? -1 : 1;
+        track(sheet.animate([
+          { transform: `rotate(${-side * 6}deg) scale(.88)` },
+          { transform: `translateX(${side * 9}%) rotate(${side * 9}deg)`, offset: .58 },
+          { transform: "none" },
+        ], { duration: 970, delay: 65 * i, easing: "cubic-bezier(.3,0,.22,1)", composite: "add", fill: "backwards" }));
+      });
+      track(figure.animate([
+        { opacity: 0.25, transform: "perspective(1100px) rotateY(-27deg) rotateZ(-12deg) scale(.82)" },
+        { opacity: 1, transform: getComputedStyle(figure).transform },
+      ], { duration: 780, easing, fill: "backwards" }));
     };
     replay.current = playOpening;
     playOpening();
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) (entry.target as HTMLElement).dataset.motionVisible = String(entry.isIntersecting);
-    }, { threshold: 0.08 });
-    root.querySelectorAll(".motion-portrait, .project-diagram, .photo-spread").forEach(target => observer.observe(target));
-    let pendingFrame = 0;
-    let pointerX = 0;
-    let pointerY = 0;
-    let scrollDepth = 0;
-    const renderDepth = () => {
-      if (preference.matches || root.dataset.motion !== "running") {
-        frame.style.transform = "";
-        scene.style.transform = "";
-        return;
-      }
-      frame.style.transform = pointerX || pointerY ? `perspective(900px) rotateX(${-pointerY * 3}deg) rotateY(${pointerX * 4}deg)` : "";
-      scene.style.transform = `translate3d(${pointerX * 12}px, ${pointerY * 8 + scrollDepth * 22}px, 0)`;
-    };
-    const onScroll = () => {
-      if (preference.matches || root.dataset.motion !== "running" || figure.dataset.motionVisible === "false") return;
-      cancelAnimationFrame(pendingFrame);
-      pendingFrame = requestAnimationFrame(() => {
-        const bounds = frame.getBoundingClientRect();
-        scrollDepth = Math.max(-1, Math.min(1, (window.innerHeight / 2 - bounds.top - bounds.height / 2) / window.innerHeight));
-        renderDepth();
-      });
-    };
-    const reset = () => {
-      cancelAnimationFrame(pendingFrame);
-      pointerX = pointerY = 0;
-      renderDepth();
-    };
-    const move = (event: PointerEvent) => {
-      if (!pointer.matches || preference.matches || root.dataset.motion !== "running") return;
-      const bounds = frame.getBoundingClientRect();
-      const x = Math.max(-1, Math.min(1, (event.clientX - bounds.left) / bounds.width * 2 - 1));
-      const y = Math.max(-1, Math.min(1, (event.clientY - bounds.top) / bounds.height * 2 - 1));
-      cancelAnimationFrame(pendingFrame);
-      pendingFrame = requestAnimationFrame(() => {
-        finish();
-        pointerX = x;
-        pointerY = y;
-        renderDepth();
-      });
-    };
-    const onPreference = () => { if (preference.matches) { finish(); reset(); } };
-    const onVisibility = () => { if (document.hidden) reset(); };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    frame.addEventListener("pointermove", move);
-    frame.addEventListener("pointerleave", reset);
+    const onPreference = () => { if (preference.matches) finish(); };
     root.addEventListener("focusin", finish);
     preference.addEventListener("change", onPreference);
-    document.addEventListener("visibilitychange", onVisibility);
     return () => {
-      observer.disconnect();
-      reset();
       for (const animation of opening) animation.cancel();
-      window.removeEventListener("scroll", onScroll);
-      scene.style.transform = "";
-      frame.removeEventListener("pointermove", move);
-      frame.removeEventListener("pointerleave", reset);
       root.removeEventListener("focusin", finish);
       preference.removeEventListener("change", onPreference);
-      document.removeEventListener("visibilitychange", onVisibility);
       replay.current = () => {};
     };
   }, []);
 
-  return <figure className="portrait motion-portrait" ref={portrait}>
-    <div className="portrait-frame"><div className="portrait-parallax">{children}</div></div>
-    <figcaption>
-      <span>{t(locale,"A person with questions. And a camera.")}</span>
+  return <div className="print-stack">
+    {[-1,1].map(dir=>{
+      const preview = prints[(index+dir+count)%count-1];
+      return <div className={dir<0?"underprint previous-print":"underprint next-print"} key={dir} aria-hidden="true">
+        <Image src={preview?.thumbnail ?? getResumeData(locale).avatar} alt="" fill sizes="(max-width:760px) 86vw, 42vw" draggable={false} />
+      </div>;
+    })}
+    <figure className="motion-portrait" ref={portrait}
+    aria-label={t(locale, "Portrait and selected photographs")}
+    onKeyDown={event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || (event.key !== "ArrowRight" && event.key !== "ArrowLeft")) return;
+      event.preventDefault();
+      change(event.key === "ArrowRight" ? 1 : -1);
+    }}>
+    <div className="portrait-frame"
+      onTouchStart={event => {
+        const point = event.touches[0];
+        touch.current = event.touches.length === 1 ? { x: point.clientX, y: point.clientY } : null;
+      }}
+      onTouchEnd={event => {
+        if (!touch.current) return;
+        const point = event.changedTouches[0];
+        const dx = point.clientX - touch.current.x;
+        if (Math.abs(dx) > Math.max(44, Math.abs(point.clientY - touch.current.y))) change(dx < 0 ? 1 : -1);
+        touch.current = null;
+      }}>
+      <div className="portrait-parallax">
+        <Image key={index} src={photo?.thumbnail ?? getResumeData(locale).avatar} fill sizes="(max-width:760px) 86vw, 42vw"
+          preload={!photo} draggable={false}
+          alt={photo ? photo.alt ?? photo.description : t(locale,"Ztang Yit Xiaang holding a camera in front of dunes and sunlit mountains")} />
+      </div>
+      <span className="print-light" aria-hidden="true" />
       <div className="home-motion-controls">
-        <button type="button" onClick={() => replay.current()} aria-label={t(locale,"Replay opening")} title={t(locale,"Replay opening")}><RotateCcw size={13} aria-hidden="true" /></button>
-        <button type="button" aria-pressed={paused} onClick={() => {
-          setPaused(value => !value);
-          if (portrait.current) portrait.current.querySelector<HTMLElement>(".portrait-frame")!.style.transform = "";
-        }}>{paused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}{t(locale,paused ? "Play motion" : "Pause motion")}</button>
+        <button type="button" disabled={paused} onClick={() => replay.current()} aria-label={t(locale,"Replay opening")} title={t(locale,"Replay opening")}><RotateCcw size={13} aria-hidden="true" /></button>
+        <button type="button" aria-pressed={paused} onClick={() => setPaused(value => !value)}
+          aria-label={t(locale,paused ? "Play motion" : "Pause motion")} title={t(locale,paused ? "Play motion" : "Pause motion")}>
+          {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+        </button>
+      </div>
+    </div>
+    <figcaption>
+      <Link href={localePath(locale, "/photography/")} title={t(locale, "Go to Photography Journal")}>
+        <Camera size={20} strokeWidth={1.6} aria-hidden="true" />
+        <span className="sr-only">{t(locale, "Go to Photography Journal")} </span>
+        <span aria-live="polite" aria-atomic="true">{photo?.title ?? t(locale, "A person with questions. And a camera.")}</span>
+      </Link>
+      <div className="print-controls">
+        <button type="button" aria-label={t(locale,"View previous photograph")} onClick={() => change(-1)}><ArrowLeft size={19} aria-hidden="true" /></button>
+        <span>{String(index + 1).padStart(2,"0")} / {String(count).padStart(2,"0")}</span>
+        <button type="button" aria-label={t(locale,"View next photograph")} onClick={() => change(1)}><ArrowRight size={19} aria-hidden="true" /></button>
       </div>
     </figcaption>
-  </figure>;
+    </figure>
+  </div>;
 }

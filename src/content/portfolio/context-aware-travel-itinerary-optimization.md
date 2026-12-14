@@ -14,10 +14,15 @@ The application work connects those pieces to conversational planning and inspec
 ## Why independent evaluation matters
 A planner's own success flag is not enough. Route coverage, feasibility, utility units, preservation of commitments, and plan lineage need independent checks. Failed and incomplete attempts remain part of the evidence.
 
-## Current result and limits
-Planning, repair, evaluation, and dashboard components are implemented. The full research comparison remains incomplete: the current manifest records unresolved lodging semantics and exact-search limits. I do not present the available demo as proof of a completed benchmark or publication-ready system.
+## Move one stop to tomorrow
 
-Recent local work extends beyond the public repository snapshot. The map exports below are **archived demonstrations**, not live booking tools or current travel recommendations.
+Suppose a museum is closed on day two. Moving it to day three means checking the route and timing on both days, including the overnight connection. The edit starts as a draft. The user sees an evaluated preview before accepting the change. The public workflow supports [cross-day moves](https://github.com/Ztang-Yit-Xiaang/context-aware-travel-itinerary-optimization/pull/4) and [combined edits, including requests in Chinese](https://github.com/Ztang-Yit-Xiaang/context-aware-travel-itinerary-optimization/pull/5), in one preview.
+
+The [preservation model](https://github.com/Ztang-Yit-Xiaang/context-aware-travel-itinerary-optimization/pull/6) uses mixed-integer programming to protect existing commitments during repair. The whole-trip objective does not include a numerical weather-risk term. A [later interface update](https://github.com/Ztang-Yit-Xiaang/context-aware-travel-itinerary-optimization/pull/7) queues preferences changed during loading and waits for the map to render before reporting it ready.
+
+## Reading the demo
+
+The maps below are **archived examples** of route presentation. See the public repository for the supported edits in the current application.
 
 - [Open the archived route dashboard](/images/weather_dashboard/customer.html)
 - [Open the lightweight map](/images/lightweight_share_map.html)

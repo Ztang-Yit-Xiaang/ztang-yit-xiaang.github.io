@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import catalog from "@/data/project-teasers.json";
 import { miniSpec, mountMiniScene, type MiniScene } from "@/lib/teaser-interactions";
 import { hasMiniLab, ProjectMiniLab } from "@/components/project-mini-labs";
+import { StudyFigure } from "@/components/study-figures";
 import type { Locale } from "@/lib/i18n";
 
 // Small, directly manipulable illustrations; full project interfaces remain on the case-study pages.
@@ -58,6 +59,8 @@ export function ProjectTeaser({ slug, locale = "en", compact = false }: { slug: 
     return () => { mounted.dispose(); scene.current = null; };
   }, [entry, generation, slug, zh, lab]);
 
+  if (slug === "collision-gradient-descent") return <StudyFigure kind="reflection" zh={zh} />;
+  if (slug === "agy-subagent") return <StudyFigure kind="review" zh={zh} />;
   if (!entry) return null;
   return <figure id={`preview-${slug}`} ref={host} className={`project-teaser${compact ? " compact" : ""}`} data-project={slug} data-mode={mode} data-playing="false">
     <div key={generation} className="project-teaser-art">{lab ? <ProjectMiniLab slug={slug} zh={zh} /> : <div dangerouslySetInnerHTML={artwork} />}</div>

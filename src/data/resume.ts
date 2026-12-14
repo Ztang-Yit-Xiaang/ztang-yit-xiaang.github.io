@@ -16,6 +16,10 @@ export interface BlogPost {
   summary: string;
   slug: string;
   link: string;
+  sources?: { title: string; authors: string; url: string; locator: string; report?: boolean }[];
+  figure?: "parity" | "slope" | "descent" | "reflection" | "direction" | "sgd" | "adaptive" | "newton" | "muon" | "attention" | "autoregressive" | "vae" | "transport" | "diffusion" | "flow" | "bellman" | "policy"
+    | "axes" | "means" | "xor" | "chain" | "projected" | "td"
+    | "sketch" | "hutch" | "budget" | "turbo" | "projector" | "leverage";
 }
 
 export interface Project {
@@ -25,6 +29,7 @@ export interface Project {
   link: string;
   repository?: string;
   repositoryLabel?: string;
+  hasRecording?: boolean;
   status: string;
   contribution: string;
   evidence: string;
@@ -120,7 +125,7 @@ export const resumeData = {
       period: "Summer 2026 – Present",
       bullets: [
         "Translating the OSQP C solver into PyTorch line by line for PyGRANSO QP subproblems, including its sparse LDL factorization and AMD ordering.",
-        "Validating the translation against C byte for byte in double precision: identical in every CPU comparison, and in most cases on GPU tensors.",
+        "I compare double-precision runs with pinned C code. The symposium poster reports bitwise CPU agreement on the tested cases and some mismatches after GPU matrix updates.",
         "Measuring where a GPU helps: about 0.4 of the C solve time on independent blocks with reused structure, and slower than C on new structures and sequential problems.",
       ],
     },
@@ -184,12 +189,12 @@ export const resumeData = {
     {
         "title": "Torch-OSQP for PyGRANSO",
         "category": "Optimization",
-        "description": "Translating the OSQP quadratic-program solver from C into PyTorch line by line, validated bit for bit against the original C implementation.",
+        "description": "A PyTorch translation of OSQP for PyGRANSO, checked against a fixed version of the C solver.",
         "link": "/portfolio/osqp-method-in-torch",
         "repository": "https://github.com/Ztang-Yit-Xiaang/PyGRANSO",
         "status": "Active research",
         "contribution": "Line-by-line translation including sparse LDL and AMD ordering, byte-for-byte validation against C, and GPU timing with Ju Sun.",
-        "evidence": "Identical to C in every CPU comparison; some GPU matrix-update cases and full PyGRANSO timing remain open.",
+        "evidence": "The poster reports bitwise agreement on the CPU tests. GPU matrix updates and end-to-end timings have separate limitations.",
         "skills": [
             "Python",
             "PyTorch",
@@ -202,10 +207,11 @@ export const resumeData = {
         "category": "Applied systems",
         "description": "Repair a multi-day trip when conditions change, keeping user commitments, route feasibility, and an explanation of each edit visible.",
         "link": "/portfolio/context-aware-travel-itinerary-optimization",
+        "hasRecording": true,
         "repository": "https://github.com/Ztang-Yit-Xiaang/context-aware-travel-itinerary-optimization",
         "status": "Research prototype",
-        "contribution": "Constraint modeling, repair workflows, independent evaluation, and interactive route dashboards.",
-        "evidence": "Implemented planning and evaluation components; full research comparison remains incomplete.",
+        "contribution": "I model route constraints and build the draft, preview and acceptance flow for multi-day changes.",
+        "evidence": "The public prototype checks route evidence and records accepted revisions. The map shown here is an archived example.",
         "skills": [
             "Python",
             "Gurobi",
@@ -218,15 +224,48 @@ export const resumeData = {
         "category": "Randomized algorithms",
         "description": "Estimate large-matrix statistics with a fixed budget of matrix–vector queries, adapting how much work goes into a low-rank approximation.",
         "link": "/portfolio/matrix-vector-trace-estimation",
+        "hasRecording": true,
         "repository": "https://github.com/Ztang-Yit-Xiaang/Matrix-vector_queries_estimation",
         "status": "Active research",
         "contribution": "Adaptive allocation variants, query accounting, and synthetic and real-data experiments.",
-        "evidence": "Estimator source, diagnostic tests, and archived benchmark tables are available.",
+        "evidence": "The research report adds a conditional average-case result. A pilot still costs queries and can make the estimate worse.",
         "skills": [
             "NumPy",
             "SciPy",
             "Randomized linear algebra",
             "Experiment design"
+        ]
+    },
+    {
+        "title": "Collision Gradient Descent",
+        "link": "/portfolio/collision-gradient-descent",
+        "category": "Optimization",
+        "status": "Course research",
+        "repository": "https://github.com/Ztang-Yit-Xiaang/Collision-Gradient-Descent",
+        "description": "What happens if an optimizer reflects its momentum when it keeps climbing? Try one step on a quadratic.",
+        "contribution": "I built reflection and contact experiments, compared them with momentum and restart controls, and logged the cost of each intervention.",
+        "evidence": "Synthetic landscapes and separate small-model baselines. The terrain collision model has yet to be tested in neural network training.",
+        "skills": [
+            "Python",
+            "NumPy",
+            "Momentum",
+            "AdamW"
+        ]
+    },
+    {
+        "title": "agy-subagent",
+        "link": "/portfolio/agy-subagent",
+        "category": "Applied systems",
+        "status": "Developer tool",
+        "repository": "https://github.com/Ztang-Yit-Xiaang/agy-subagent",
+        "description": "A small team of coding agents passes a task from a written acceptance test to implementation and independent review.",
+        "contribution": "I split planning, implementation and review across roles with separate contexts and a shared record of the work.",
+        "evidence": "The example here is a local exercise. It shows what a reviewer can catch without calling a model or executing a job.",
+        "skills": [
+            "Claude Code",
+            "Codex",
+            "Gemini",
+            "Playwright"
         ]
     },
     {
@@ -267,9 +306,10 @@ export const resumeData = {
         "category": "Applied systems",
         "description": "Make underrepresented Southern Wu varieties easier to type through phonetic schemas and dialect dictionaries for the Rime input engine.",
         "link": "/portfolio/wenzhounese-input-method",
+        "hasRecording": true,
         "repository": "https://github.com/Ztang-Yit-Xiaang/Ruianese_Typing_Method",
         "status": "Public software",
-        "contribution": "Phonetic mappings, dictionary construction, and input-schema design.",
+        "contribution": "I built phonetic mappings and Rime schemas, with a review step between recognizing IPA and generating keyboard entries.",
         "evidence": "Public Rime configuration and dictionary repositories.",
         "skills": [
             "Rime",
@@ -283,6 +323,7 @@ export const resumeData = {
         "category": "Scientific computing",
         "description": "From magnetic sensor readings to field visualization and inverse reconstruction of flexible magnetic structures.",
         "link": "/portfolio/magnetic-pose-estimation",
+        "hasRecording": true,
         "repository": "https://github.com/Ztang-Yit-Xiaang/NeuroMagIK-Reverse-Neural-Modeling-3D-Magnetic-Pose-Reconstruction",
         "status": "Research internship",
         "contribution": "Inverse neural modeling, sensing experiments, data acquisition, calibration support, and field visualization during CUHK SURP 2025.",
@@ -300,6 +341,7 @@ export const resumeData = {
         "category": "Machine learning",
         "description": "Compare compact but dense representations with sparse components that make high-dimensional gene-expression data easier to inspect.",
         "link": "/portfolio/sparse-pca-gene-expression",
+        "hasRecording": true,
         "repository": "https://github.com/Ztang-Yit-Xiaang/Sparse-PCA-for-Gene-Expression-Analysis",
         "status": "Course project",
         "contribution": "Preprocessing, dimensionality-reduction experiments, and reconstruction–sparsity comparisons.",
@@ -350,6 +392,7 @@ export const resumeData = {
         "category": "Scientific computing",
         "description": "An interactive adaptation of a Processing particle system: gravity, collision normals, reflection, and damped bounces.",
         "link": "/portfolio/particle-obstacle-collision",
+        "hasRecording": true,
         "repository": "https://github.com/Ztang-Yit-Xiaang/Particle-Obstacle-Collision-Animation-SimulationProjects",
         "status": "Course project · browser adaptation",
         "contribution": "Original Processing coursework and a source-based browser adaptation with a movable obstacle.",
@@ -364,12 +407,12 @@ export const resumeData = {
     {
         "title": "MathProof Skill",
         "category": "Applied systems",
-        "description": "A proof-review workflow that searches for the first unsupported step, tests counterexamples, and separates informal audits from Lean checks.",
+        "description": "Trace a proof to its first unsupported step. Check the assumptions, track symbols and distinguish evidence from a verified claim.",
         "link": "/portfolio/mathproof-skill",
         "repository": "https://github.com/Ztang-Yit-Xiaang/mathproof-skill",
         "status": "Experimental software",
-        "contribution": "Creator and maintainer of the audit protocol, worked examples, evaluation cases, and Lean-checking workflow.",
-        "evidence": "Public skill, formal examples, and checker source are available. Browsing the project preview runs no agent or Lean process.",
+        "contribution": "I built the proof audit protocol and worked examples, then added a research ledger and checks for assumptions and notation.",
+        "evidence": "The repository includes Lean checks, counterexample certificates and experimental investigation tools. This preview runs a worked example locally.",
         "skills": [
             "Lean 4",
             "Mathlib",
@@ -382,6 +425,7 @@ export const resumeData = {
         "category": "Statistical modeling",
         "description": "Study how observed judge scores and eliminations constrain unobserved fan preferences, then compare elimination mechanisms.",
         "link": "/portfolio/dwts-vote-reconstruction",
+        "hasRecording": true,
         "repository": "https://github.com/Ztang-Yit-Xiaang/DWTS_Fan_Vote_Reconstruction_and_Elimination_System",
         "status": "Team modeling project",
         "contribution": "Team project hosted in my repository; individual modeling responsibilities are not established by the public attribution.",
@@ -398,6 +442,7 @@ export const resumeData = {
         "category": "Applied systems",
         "description": "An Expo app prototype for reviewing editable activity and meal drafts alongside a personal journal and daily context.",
         "link": "/portfolio/vital-lens",
+        "hasRecording": true,
         "repository": "https://github.com/Ztang-Yit-Xiaang/Weight-Control-and-Body-Training",
         "status": "App prototype",
         "contribution": "App implementation, editable logging workflows, and backend integration code.",
@@ -469,88 +514,358 @@ export const resumeData = {
   ],
   blog: [
     {
-      title: "MathProof Skill: audit the proof before accepting it",
-      date: "Oct 22, 2026",
-      summary: "A reusable proof-review workflow: explicit assumptions, adversarial audits, and scoped Lean checks.",
-      slug: "mathproof-skill-proof-auditing",
-      link: "/blog/mathproof-skill-proof-auditing",
-    },
-{
-    "title": "When passing tests is not the same as solver readiness",
-    "date": "Sep 29, 2026",
-    "summary": "What the Torch-OSQP work taught me about source fidelity, numerical quality, and the decision to release.",
-    "slug": "solver-validation-and-release-readiness",
-    "link": "/blog/solver-validation-and-release-readiness"
-},
-{
-    "title": "How adaptive Hutch++ spends a query budget",
-    "date": "Sep 29, 2026",
-    "summary": "Pilot sketches, low-rank structure, and residual estimation under an explicit matrix–vector budget.",
-    "slug": "adaptive-hutchpp-query-budget",
-    "link": "/blog/adaptive-hutchpp-query-budget"
-},
-{
-    "title": "Designing a fair multi-task optimizer comparison",
-    "date": "Sep 29, 2026",
-    "summary": "A new research direction: reproduce the protocol before attributing a result to the optimizer.",
-    "slug": "multi-task-optimizer-reproduction",
-    "link": "/blog/multi-task-optimizer-reproduction"
-},
-    {
-      title: "From Weather-Aware to Context-Aware Itinerary Repair",
-      date: "Jun 26, 2026",
-      summary: "Refining user-specific itinerary repair using hotels, weather constraints, and evidence conflicts.",
-      slug: "from-weather-aware-to-context-aware-itinerary-repair",
-      link: "/blog/from-weather-aware-to-context-aware-itinerary-repair",
+        "title": "How can 1 and 49 both estimate 25?",
+        "summary": "Drop 3 and 4 into two counters. Replay signed collisions and find the term that averages away.",
+        "date": "Dec 13, 2026",
+        "slug": "countsketch-collision",
+        "link": "/blog/countsketch-collision",
+        "figure": "sketch",
+        "sources": [
+          {
+            "title": "Feature Hashing for Large Scale Multitask Learning",
+            "authors": "Kilian Weinberger, Anirban Dasgupta, Josh Attenberg, John Langford, Alex Smola",
+            "url": "https://arxiv.org/pdf/0902.2206v5#page=2",
+            "locator": "2010 · v5 · Lemma 2"
+          },
+          {
+            "title": "Finding Frequent Items in Data Streams",
+            "authors": "Moses Charikar, Kevin Chen, Martin Farach-Colton",
+            "url": "https://www.cs.princeton.edu/courses/archive/spr04/cos598B/bib/CharikarCF.pdf#page=4",
+            "locator": "2002 · §3 · Count Sketch"
+          }
+        ]
     },
     {
-      title: "Leverage Scores & TurboQuant: Scalable Linear Algebra Experiments",
-      date: "Jun 26, 2026",
-      summary: "Leverage-score implementations, trace-estimation experiments, and a separate TurboQuant reading track.",
-      slug: "leverage-scores-turboquant-scalable-linear-algebra-experiments",
-      link: "/blog/leverage-scores-turboquant-scalable-linear-algebra-experiments",
+        "title": "Where did the other nine go?",
+        "summary": "One matrix, two possible signs. Isolate a direction and watch the variance fall from 64 to 1.",
+        "date": "Dec 13, 2026",
+        "slug": "hutch-plus-plus-trace",
+        "link": "/blog/hutch-plus-plus-trace",
+        "figure": "hutch",
+        "sources": [
+          {
+            "title": "Hutch++: Optimal Stochastic Trace Estimation",
+            "authors": "Raphael A. Meyer, Cameron Musco, Christopher Musco, David P. Woodruff",
+            "url": "https://arxiv.org/pdf/2010.09649v5#page=2",
+            "locator": "2021 · v5 · Algorithm 1, Lemma 3, Theorem 1"
+          }
+        ]
     },
     {
-      title: "PyGRANSO Torch OSQP Dense Reference Notes",
-      date: "Jun 26, 2026",
-      summary: "Dense solver implementation, backend contracts, and numerical validation in PyGRANSO.",
-      slug: "pygranso-torch-osqp-dense-reference-notes",
-      link: "/blog/pygranso-torch-osqp-dense-reference-notes",
+        "title": "What is one more column worth?",
+        "summary": "Spend 60 matrix–vector products. Compare a break-even calculation with our recorded Hutch++ results.",
+        "date": "Sep 29, 2026",
+        "slug": "adaptive-hutchpp-query-budget",
+        "link": "/blog/adaptive-hutchpp-query-budget",
+        "figure": "budget",
+        "sources": [
+          {
+            "title": "Adaptive Hutch++: Query Allocation and the Cost of Checking",
+            "authors": "Yit Xiaang Ztang",
+            "url": "https://github.com/Ztang-Yit-Xiaang/Matrix-vector_queries_estimation/blob/main/reports/latex/adaptive_hutchpp_20261022_v5_average_case/main.tex",
+            "locator": "2026 · v5 · §§1–2",
+            "report": true
+          }
+        ]
     },
     {
-      title: "Summer Randomized Algorithms Research Directions",
-      date: "May 24, 2026",
-      summary: "Research threads in sketching, trace estimation, and randomized numerical linear algebra.",
-      slug: "summer-randomized-algorithms-research",
-      link: "/blog/summer-randomized-algorithms-research",
+        "title": "TurboQuant and the missing inner product",
+        "summary": "Keep the reconstruction fixed. Turn the query until its error disappears, then derive the one-bit correction.",
+        "date": "Dec 13, 2026",
+        "slug": "turboquant-inner-product",
+        "link": "/blog/turboquant-inner-product",
+        "figure": "turbo",
+        "sources": [
+          {
+            "title": "TurboQuant: Online Vector Quantization with Near-optimal Distortion Rate",
+            "authors": "Amir Zandieh, Majid Daliri, Majid Hadian, Vahab Mirrokni",
+            "url": "https://arxiv.org/pdf/2504.19874v1#page=12",
+            "locator": "2025 · v1 · Definition 1, Lemma 4, Algorithm 2"
+          },
+          {
+            "title": "QJL: 1-Bit Quantized JL Transform for KV Cache Quantization with Zero Overhead",
+            "authors": "Amir Zandieh, Majid Daliri, Insu Han",
+            "url": "https://arxiv.org/pdf/2406.03482v2#page=5",
+            "locator": "2024 · v2 · Lemma 3.2"
+          }
+        ]
     },
     {
-      title: "Translating OSQP Method into PyTorch Primitives",
-      date: "May 24, 2026",
-      summary: "Mapping operator-splitting update steps into PyTorch tensor operations.",
-      slug: "translating-osqp-method-into-torch",
-      link: "/blog/translating-osqp-method-into-torch",
+        "title": "What does a projector throw away?",
+        "summary": "Split (3, 2) into two perpendicular pieces and recover the formula for a whole subspace.",
+        "date": "Dec 13, 2026",
+        "slug": "projection-and-residual",
+        "link": "/blog/projection-and-residual",
+        "figure": "projector"
     },
     {
-      title: "From Single-Day Routes to Multi-Day Context-Aware Itineraries",
-      date: "Apr 18, 2026",
-      summary: "Expanding single-day TSP models into multi-day hierarchical planning architectures.",
-      slug: "from-single-day-routes-to-multi-day-itineraries",
-      link: "/blog/from-single-day-routes-to-multi-day-itineraries",
+        "title": "Can the shortest row matter most?",
+        "summary": "Shrink one row without changing its leverage. See what breaks when you delete it.",
+        "date": "Dec 13, 2026",
+        "slug": "leverage-score-row",
+        "link": "/blog/leverage-score-row",
+        "figure": "leverage"
     },
     {
-      title: "Why Representation Might Matter for Symbolic PDE Reasoning",
-      date: "Apr 14, 2026",
-      summary: "Analyzing symbolic tokens and embedding spaces in neural PDE solvers.",
-      slug: "why-representation-might-matter-for-pdes",
-      link: "/blog/why-representation-might-matter-for-pdes",
+        "title": "Which axis keeps the labels apart?",
+        "summary": "Rotate a line through eight points. Watch PCA and Fisher’s criterion pick perpendicular directions.",
+        "date": "Dec 13, 2026",
+        "slug": "pca-or-lda",
+        "link": "/blog/pca-or-lda",
+        "figure": "axes"
     },
     {
-      title: "What I Look For in Attention Maps",
-      date: "Apr 9, 2026",
-      summary: "Understanding representation transfer and feature attention in visual classification.",
-      slug: "what-i-look-for-in-attention-maps",
-      link: "/blog/what-i-look-for-in-attention-maps",
+        "title": "One dataset, two K-means answers",
+        "summary": "Move one initial center. A single tie changes which group keeps the middle pair.",
+        "date": "Dec 13, 2026",
+        "slug": "k-means-two-starts",
+        "link": "/blog/k-means-two-starts",
+        "figure": "means"
+    },
+    {
+        "title": "Two bends for XOR",
+        "summary": "Fold four corners onto a line and build a peak with two ReLU units.",
+        "date": "Dec 13, 2026",
+        "slug": "xor-with-two-relus",
+        "link": "/blog/xor-with-two-relus",
+        "figure": "xor"
+    },
+    {
+        "title": "What survives a closed ReLU?",
+        "summary": "Trace one weight through a prediction and a penalty. Only one path crosses the gate.",
+        "date": "Dec 13, 2026",
+        "slug": "relu-gradient-two-paths",
+        "link": "/blog/relu-gradient-two-paths",
+        "figure": "chain"
+    },
+    {
+        "title": "The minimum has slope −1",
+        "summary": "Take a step past the boundary. Projection and a KKT multiplier explain why the next step stops.",
+        "date": "Dec 13, 2026",
+        "slug": "projected-gradient-at-the-boundary",
+        "link": "/blog/projected-gradient-at-the-boundary",
+        "figure": "projected"
+    },
+    {
+        "title": "How soon can A learn from B?",
+        "summary": "Replay one episode. Compare the full return with a one-step TD target as B’s estimate changes.",
+        "date": "Dec 13, 2026",
+        "slug": "monte-carlo-or-td",
+        "link": "/blog/monte-carlo-or-td",
+        "figure": "td"
+    },
+    {
+        "title": "Why follow the negative gradient?",
+        "summary": "Rotate a unit arrow. Prove which direction decreases the linear model fastest and see how the norm changes the answer.",
+        "date": "Dec 13, 2026",
+        "slug": "why-negative-gradient",
+        "link": "/blog/why-negative-gradient",
+        "figure": "direction"
+    },
+    {
+        "title": "How far should a gradient step go?",
+        "summary": "Follow a quadratic through four updates. Find the exact boundary between overshooting and diverging.",
+        "date": "Dec 13, 2026",
+        "slug": "gradient-descent-step-size",
+        "link": "/blog/gradient-descent-step-size",
+        "figure": "descent"
+    },
+    {
+        "title": "What does curvature buy us?",
+        "summary": "Compare gradient descent, Newton, damping and BFGS on a valley with two very different curvatures.",
+        "date": "Dec 13, 2026",
+        "slug": "newton-and-quasi-newton",
+        "link": "/blog/newton-and-quasi-newton",
+        "figure": "newton"
+    },
+    {
+        "title": "What does SGD actually estimate?",
+        "summary": "Eight data points, one noisy gradient. Compare a mini-batch with the population, then add momentum.",
+        "date": "Dec 13, 2026",
+        "slug": "sgd-and-momentum",
+        "link": "/blog/sgd-and-momentum",
+        "figure": "sgd"
+    },
+    {
+        "title": "Which gradients does Adam remember?",
+        "summary": "Replay a sudden gradient spike through AdaGrad, RMSProp, Adam and AdamW. Check the first update by hand.",
+        "date": "Dec 13, 2026",
+        "slug": "adagrad-rmsprop-adam",
+        "link": "/blog/adagrad-rmsprop-adam",
+        "figure": "adaptive"
+    },
+    {
+        "title": "Muon sees a matrix",
+        "summary": "Send a circle through a momentum matrix. Follow its singular values through a Newton–Schulz iteration.",
+        "date": "Dec 13, 2026",
+        "slug": "muon-matrix-momentum",
+        "link": "/blog/muon-matrix-momentum",
+        "figure": "muon"
+    },
+    {
+        "title": "Can a downhill step increase the loss?",
+        "summary": "Reflect a velocity vector, keep its length, and test the loss at the landing point.",
+        "date": "Dec 13, 2026",
+        "slug": "momentum-reflection",
+        "link": "/blog/momentum-reflection",
+        "figure": "reflection"
+    },
+    {
+        "title": "Attention is a weighted sum",
+        "summary": "Change one query and watch three keys compete. Reconstruct the output from the values, one contribution at a time.",
+        "date": "Dec 13, 2026",
+        "slug": "attention-as-a-weighted-sum",
+        "link": "/blog/attention-as-a-weighted-sum",
+        "figure": "attention"
+    },
+    {
+        "title": "One token at a time",
+        "summary": "Factor a sequence, draw its causal mask and see what a Transformer can reuse during decoding.",
+        "date": "Dec 13, 2026",
+        "slug": "autoregressive-transformers",
+        "link": "/blog/autoregressive-transformers",
+        "figure": "autoregressive"
+    },
+    {
+        "title": "Diffusion and flow matching on the same path",
+        "summary": "One noisy number and two possible origins. Derive the score, the denoiser and the velocity, then test two ways to take the next step.",
+        "date": "Dec 13, 2026",
+        "slug": "diffusion-and-flow-matching",
+        "link": "/blog/diffusion-and-flow-matching",
+        "figure": "transport"
+    },
+    {
+        "title": "DDPM, DDIM and the reverse clock",
+        "summary": "Derive the reverse Gaussian, change the sampler and connect a discrete noise schedule to a probability flow ODE.",
+        "date": "Dec 13, 2026",
+        "slug": "diffusion-from-noise",
+        "link": "/blog/diffusion-from-noise",
+        "figure": "diffusion"
+    },
+    {
+        "title": "Flow matching, transport and rectified flow",
+        "summary": "Two paths cross. Derive conditional flow matching, change the endpoint pairs and see what straightening can buy a solver.",
+        "date": "Dec 13, 2026",
+        "slug": "flow-matching-velocity",
+        "link": "/blog/flow-matching-velocity",
+        "figure": "flow"
+    },
+    {
+        "title": "Why give an encoder a distribution?",
+        "summary": "Derive the VAE lower bound and trade reconstruction against the cost of an informative latent code.",
+        "date": "Dec 13, 2026",
+        "slug": "vae-and-the-elbo",
+        "link": "/blog/vae-and-the-elbo",
+        "figure": "vae"
+    },
+    {
+        "title": "What is a future reward worth?",
+        "summary": "Choose an immediate reward or wait two steps. Propagate value backward and prove why iteration converges.",
+        "date": "Dec 13, 2026",
+        "slug": "bellman-value-iteration",
+        "link": "/blog/bellman-value-iteration",
+        "figure": "bellman"
+    },
+    {
+        "title": "How does a policy learn?",
+        "summary": "Differentiate a two-action policy. Test a baseline, a sampled update and the clipping rule in PPO.",
+        "date": "Dec 13, 2026",
+        "slug": "policy-gradient-and-ppo",
+        "link": "/blog/policy-gradient-and-ppo",
+        "figure": "policy"
+    },
+    {
+        "title": "What survives when I throw the stream away?",
+        "date": "May 24, 2026",
+        "summary": "A three-update example connects streaming sketches with matrix queries.",
+        "slug": "summer-randomized-algorithms-research",
+        "link": "/blog/summer-randomized-algorithms-research"
+    },
+    {
+        "title": "Three different ways to lose information",
+        "date": "Jun 26, 2026",
+        "summary": "Deleting a row, rounding a coordinate and estimating a trace need different tests.",
+        "slug": "leverage-scores-turboquant-scalable-linear-algebra-experiments",
+        "link": "/blog/leverage-scores-turboquant-scalable-linear-algebra-experiments"
+    },
+    {
+        "title": "Where would you look for the first wrong digit?",
+        "date": "May 24, 2026",
+        "summary": "Trace one projection before comparing hundreds of solver iterations.",
+        "slug": "translating-osqp-method-into-torch",
+        "link": "/blog/translating-osqp-method-into-torch"
+    },
+    {
+        "title": "Which backend actually solved my QP?",
+        "date": "Jun 26, 2026",
+        "summary": "Follow the tensors from autograd to the solver and check where the result came from.",
+        "slug": "pygranso-torch-osqp-dense-reference-notes",
+        "link": "/blog/pygranso-torch-osqp-dense-reference-notes"
+    },
+    {
+        "title": "Two solvers agree. Did either solve the problem?",
+        "date": "Sep 29, 2026",
+        "summary": "A one-variable problem separates implementation agreement from numerical acceptance.",
+        "slug": "solver-validation-and-release-readiness",
+        "link": "/blog/solver-validation-and-release-readiness"
+    },
+    {
+        "title": "When a trial update changes the next one",
+        "date": "Sep 29, 2026",
+        "summary": "Resetting the weights can leave a second experiment with a different starting point.",
+        "slug": "multi-task-optimizer-reproduction",
+        "link": "/blog/multi-task-optimizer-reproduction"
+    },
+    {
+        "title": "Can the model read the same equation twice?",
+        "date": "Apr 14, 2026",
+        "summary": "Change how an expression is written and keep its mathematical structure fixed.",
+        "slug": "why-representation-might-matter-for-pdes",
+        "link": "/blog/why-representation-might-matter-for-pdes"
+    },
+    {
+        "title": "Would the prediction survive a different background?",
+        "date": "Apr 9, 2026",
+        "summary": "Use a heatmap to propose a test, then change the image to check it.",
+        "slug": "what-i-look-for-in-attention-maps",
+        "link": "/blog/what-i-look-for-in-attention-maps"
+    },
+    {
+        "title": "When a proof swaps two quantifiers",
+        "date": "Oct 22, 2026",
+        "summary": "Pick a vector after seeing the sketch. A two-dimensional example catches the gap.",
+        "slug": "mathproof-skill-proof-auditing",
+        "link": "/blog/mathproof-skill-proof-auditing"
+    },
+    {
+        "title": "Fifteen minutes closer tonight, farther tomorrow",
+        "date": "Apr 18, 2026",
+        "summary": "A two-day route has a decision shared by both days.",
+        "slug": "from-single-day-routes-to-multi-day-itineraries",
+        "link": "/blog/from-single-day-routes-to-multi-day-itineraries"
+    },
+    {
+        "title": "Rain at two. Which stop should move?",
+        "date": "Jun 26, 2026",
+        "summary": "A repair needs to preserve the parts of a trip that still work.",
+        "slug": "from-weather-aware-to-context-aware-itinerary-repair",
+        "link": "/blog/from-weather-aware-to-context-aware-itinerary-repair"
+    },
+    {
+        "title": "Why start with an odd square?",
+        "summary": "Pair the tiles of a square, then prove the original claim by turning it around.",
+        "date": "Dec 13, 2026",
+        "slug": "why-odd-squares-stay-odd",
+        "link": "/blog/why-odd-squares-stay-odd",
+        "figure": "parity"
+    },
+    {
+        "title": "A rising line below zero",
+        "summary": "Slide a line to break a claim about derivatives. Find the missing information and prove a repair.",
+        "date": "Dec 13, 2026",
+        "slug": "positive-slope-negative-value",
+        "link": "/blog/positive-slope-negative-value",
+        "figure": "slope"
     },
   ] as BlogPost[],
   photography: [
@@ -688,6 +1003,28 @@ export const resumeData = {
       date: "2024-02-11",
       description: "The rising sun draws a narrow copper path across the tidal water, held between a dark horizon and the first color of morning.",
       alt: "A red sunrise reflected as a vertical path of light across calm tidal water",
+      category: "places",
+      objectPosition: "center",
+    },
+    {
+      title: "Waiting for Sunrise at Xiwān",
+      image: "/assets/photos/xiwan-first-light-full.webp",
+      thumbnail: "/assets/photos/xiwan-first-light-card.webp",
+      location: "Xiwān, Wenzhou, Zhejiang, China",
+      date: "2024-02-11",
+      description: "At 6:22 the sun was still below the horizon. The tide had already turned pink.",
+      alt: "Silhouettes on the wet sand at Xiwān reflected in the pink light before sunrise",
+      category: "places",
+      objectPosition: "center",
+    },
+    {
+      title: "From Mount Daluo",
+      image: "/assets/photos/daluo-overlook-full.webp",
+      thumbnail: "/assets/photos/daluo-overlook-card.webp",
+      location: "Mount Daluo, Wenzhou, Zhejiang, China",
+      date: "2023-01-30",
+      description: "From Mount Daluo, I could follow the rooftops all the way across the valley to the blue ridges beyond.",
+      alt: "Green slopes on Mount Daluo framing Wenzhou’s rooftops and distant blue ridges",
       category: "places",
       objectPosition: "center",
     },

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 670" preserveAspectRatio="none" fill="none" stroke="#a48a60">
+  <defs>
+    <path id="pass" d="M222-40C217 97 30 53 45 173S113 267 73 323 21 369 31 419 177 483 181 551 61 617 42 718"/>
+    <g id="slope">
+      <use href="#pass"/>
+      <use href="#pass" x="13" transform="scale(1.02 1)"/>
+      <use href="#pass" x="25" transform="scale(1.04 1)"/>
+      <use href="#pass" x="36" transform="scale(1.06 1)"/>
+      <use href="#pass" x="46" transform="scale(1.08 1)" stroke-width="1.6"/>
+    </g>
+    <path id="lake" d="M-130 27C-125-43-48-37-28-88S-11-148 33-155 127-121 110-63 145 24 97 51 28 19-10 66-131 110-130 27Z" vector-effect="non-scaling-stroke"/>
+    <g id="basin">
+      <use href="#lake" transform="scale(.18)"/>
+      <use href="#lake" transform="scale(.26)"/>
+      <use href="#lake" transform="scale(.35)"/>
+      <use href="#lake" transform="scale(.45)"/>
+      <use href="#lake" transform="scale(.55)" stroke-width="1.6"/>
+      <use href="#lake" transform="scale(.66)"/>
+      <use href="#lake" transform="scale(.76)"/>
+      <use href="#lake" transform="scale(.86)"/>
+      <use href="#lake" transform="scale(.96)"/>
+      <use href="#lake" transform="scale(1.06)" stroke-width="1.6"/>
+      <use href="#lake" transform="scale(1.18)"/>
+      <use href="#lake" transform="scale(1.32)"/>
+      <use href="#lake" transform="scale(1.48)"/>
+    </g>
+  </defs>
+  <use href="#slope" x="-56"/>
+  <use href="#slope"/>
+  <use href="#slope" transform="translate(57) scale(1.1 1)"/>
+  <use href="#slope" transform="translate(120) scale(1.2 1)"/>
+  <use href="#slope" transform="translate(190) scale(1.3 1)"/>
+  <use href="#slope" transform="translate(268) scale(1.4 1)"/>
+  <use href="#slope" transform="translate(354) scale(1.5 1)"/>
+  <use href="#slope" transform="translate(450) scale(1.6 1)"/>
+  <use href="#basin" transform="translate(1002 305) rotate(31) scale(1.22 2.35)"/>
+  <use href="#basin" transform="translate(79 532) rotate(-33) scale(.42 .34)"/>
+  <use href="#basin" transform="translate(433 685) rotate(10) scale(1.61 .44)"/>
+  <use href="#basin" transform="translate(875 722) rotate(6) scale(1.23 .53)"/>
+</svg>

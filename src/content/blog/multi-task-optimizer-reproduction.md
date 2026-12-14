@@ -1,23 +1,38 @@
 ---
-title: "Designing a fair multi-task optimizer comparison"
+title: "When a trial update changes the next one"
 date: 2026-09-29
 tags:
   - research notes
 ---
 
-My new Multi-Task Optimizer work starts with a reproducibility question: what has to stay fixed before a performance difference can reasonably be attributed to the optimization method?
+Two tasks share one parameter. I want to try task A, undo the step, then try B. So I save the weights and restore them. Is B really starting where A started?
 
-## Start with the reference protocol
-The current plan separates running an official baseline from evaluating methods in a shared implementation. That prevents a changed data pipeline or training schedule from silently becoming part of the claimed optimizer improvement.
+## A number hidden in the optimizer
 
-The planned multi-task benchmarks are NYUv2, Cityscapes, CelebA, and QM9. Each has its own data, models, and metrics. Results should stay attached to the protocol that produced them.
+Take momentum $m^+=0.9m+g$ starting at zero. A gives gradient 2. Restore only the weight, then let B supply −1. Its momentum becomes $0.9(2)-1=0.8$. In a clean run B gets −1. We even flipped the sign.
 
-## Check update semantics
-Optimizer state matters. Probing a task update must not accidentally mutate state that changes the next task's comparison. Diagnostic checks and a small training smoke run belong before a large benchmark campaign.
+## What a fair comparison has to save
 
-## Extend carefully to unlearning
-Language-model unlearning adds a different tradeoff: forgetting designated content while retaining useful capabilities. Forgetting, retention, privacy, and cost need separate evaluation. A single score can obscure an important failure.
+For a task probe I need the optimizer buffers, step counters and random state alongside the weights. For comparisons across runs I also want matching data splits, schedules, seeds and per-task metrics. The example isolates one failure mode. It gives no ranking of Muon, Adam or a multi-task weighting rule.
 
-This is an experiment-design and reproduction stage. The September plan did not execute model training, downloads, or cluster jobs, and I do not claim benchmark gains from it. The collaborator repository is private; the public case study explains my role and current scope.
+## What can two conflicting gradients agree on?
 
-[Multi-Task Optimizer case study](/portfolio/multi-task-optimizer/)
+Before ranking task weights, try $g_A=(1,0)$ and $g_B=(-1,1)$. Their dot product is negative. Does that rule out a step that helps both? For $d=(-1,-2)$ the two directional derivatives are both −1. A disagreement between gradients does not rule out a common descent direction.
+
+Now let the update be the negative of $w g_A+(1-w)g_B$ with $0\le w\le1$. The two first-order changes per unit step are
+
+$$
+g_A^\top d=1-2w,\qquad g_B^\top d=3w-2.
+$$
+
+Both are strictly negative only for $1/2<w<2/3$. Equal weighting lands exactly at the boundary. Replace $g_B$ by $-g_A$ and strict common descent becomes impossible. This is a small test where I can distinguish the geometry of the task gradients from optimizer state. With finite steps I would also check both actual losses.
+
+**Make a prediction**　How could you detect this without reading the optimizer?
+
+<details><summary>Compare reasoning</summary>
+<p>Run B alone, then B after a supposedly discarded A probe, on the same batch. Compare the first parameter displacement with randomness held fixed.</p>
+</details>
+
+### Further reading
+
+[Project notes](/portfolio/multi-task-optimizer/) · [Muon](/blog/muon-matrix-momentum/)

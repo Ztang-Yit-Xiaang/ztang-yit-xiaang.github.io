@@ -33,13 +33,22 @@ function contour(level: number) {
   }).join(" ");
 }
 
+function nextPoint({x,y}: Point, alpha: number) {
+  return { x: x-alpha*(4*x+y), y: y-alpha*(x+y) };
+}
+
+function plotPoint(event: React.MouseEvent<SVGSVGElement>) {
+  const matrix = event.currentTarget.getScreenCTM();
+  if (!matrix) return;
+  const p = new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
+  if (p.x<44 || p.x>476 || p.y<33 || p.y>357) return;
+  return { x: Number(((p.x-260)/72).toFixed(1)), y: Number(((195-p.y)/54).toFixed(1)) };
+}
+
 function advance(state: Simulation, alpha: number): Simulation {
   if (state.complete) return state;
   const current = state.points[state.points.length - 1];
-  const next = {
-    x: current.x - alpha * (4 * current.x + current.y),
-    y: current.y - alpha * (current.x + current.y),
-  };
+  const next = nextPoint(current,alpha);
   const points = [...state.points, next];
   const outside = Math.abs(next.x) > 3 || Math.abs(next.y) > 3;
   const converged = Math.hypot(4 * next.x + next.y, next.x + next.y) < 0.0001;
@@ -64,6 +73,7 @@ function startingPoint(x: string, y: string): Point | null {
 export function OptimizationLandscape({locale="en"}:{locale?:Locale}) {
   const id = useId();
   const container = useRef<HTMLElement>(null);
+  const probe = useRef<SVGGElement>(null);
   const [startX, setStartX] = useState("2");
   const [startY, setStartY] = useState("1");
   const [stepSize, setStepSize] = useState(0.15);
@@ -138,12 +148,35 @@ export function OptimizationLandscape({locale="en"}:{locale?:Locale}) {
       <div className={styles.figureLabel}>
         <span>{t(locale,"Fig. 01 / A small experiment")}</span><span>{t(locale,"Optimization")}</span>
       </div>
-      <svg viewBox="0 0 520 390" role="img" aria-labelledby={`${id}-svg-title ${id}-description`}>
+      <svg viewBox="0 0 520 390" role="img"
+        onPointerMove={event => {
+          const mark = probe.current;
+          if (!mark || event.pointerType==="touch" || event.buttons) return;
+          const point = plotPoint(event);
+          mark.toggleAttribute("data-visible",!!point && !simulation.running);
+          if (!point || simulation.running) return;
+          // Preview the exact first step, without moving the selected start.
+          const a = project(point), b = project(nextPoint(point,stepSize));
+          mark.setAttribute("transform",`translate(${a.x} ${a.y})`);
+          mark.querySelector("path")!.setAttribute("d",`M0 0 L${b.x-a.x} ${b.y-a.y}`);
+          mark.querySelector("circle")!.setAttribute("transform",`translate(${b.x-a.x} ${b.y-a.y})`);
+          mark.querySelector("g")!.setAttribute("transform",`translate(${a.x>350?-112:11} ${a.y<75?14:-36})`);
+          mark.querySelector("text")!.textContent = "f = "+objective(point).toFixed(3);
+        }}
+        onPointerLeave={() => probe.current?.removeAttribute("data-visible")}
+        onClick={event => {
+          const point = plotPoint(event);
+          if (!point) return;
+          probe.current?.removeAttribute("data-visible");
+          setStartX(point.x.toFixed(1));
+          setStartY(point.y.toFixed(1));
+          reset(point);
+        }} aria-labelledby={`${id}-svg-title ${id}-description`}>
         <title id={`${id}-svg-title`}>{t(locale,"A path across a quadratic objective")}</title>
         <desc id={`${id}-description`}>{t(locale,"Contours show equal objective values on the domain minus three to three in both coordinates. A cinnabar line connects gradient-descent steps to the minimum at zero, zero. Use the labeled controls below to explore.")}</desc>
         <defs><clipPath id={`${id}-clip`}><rect x="44" y="33" width="432" height="324" /></clipPath></defs>
         <g clipPath={`url(#${id}-clip)`} aria-hidden="true">
-          {levels.map(level => <polyline key={level} points={contour(level)} className={styles.contour} />)}
+          {levels.map(level => <polyline key={level} pathLength="1" points={contour(level)} className={styles.contour} />)}
           <path d="M44 195H476M260 33V357" className={styles.axes} />
           <polyline points={simulation.points.map(point => {
             const p = project(point);
@@ -155,6 +188,15 @@ export function OptimizationLandscape({locale="en"}:{locale?:Locale}) {
           })}
           <circle cx={initial.x} cy={initial.y} r="5" className={styles.initialDot} />
           <path d="M256 191L264 199M256 199L264 191" className={styles.minimum} />
+          <g ref={probe} className={styles.probe}>
+            <path stroke="var(--fa-cinnabar)" strokeDasharray="4 3" strokeWidth="1.6" fill="none"/>
+            <circle r="3.5" fill="var(--fa-cinnabar)" />
+            <circle r="7" stroke="var(--fa-cinnabar)" fill="none" strokeWidth="1.4"/>
+            <g>
+              <rect width="101" height="24" rx="4" fill="var(--fa-ink)"/>
+              <text x="50" y="16" textAnchor="middle" fontFamily="monospace" fontSize="12" fill="var(--fa-paper)"/>
+            </g>
+          </g>
         </g>
         <g className={styles.plotLabels} aria-hidden="true">
           <text x="482" y="190">{t(locale,"x")}</text><text x="269" y="30">{t(locale,"y")}</text>
@@ -164,7 +206,7 @@ export function OptimizationLandscape({locale="en"}:{locale?:Locale}) {
         </g>
       </svg>
       <div className={styles.figureTitle}>
-        <h2 id={`${id}-title`}>{t(locale,"Finding a direction.")}</h2>
+        <h2 id={`${id}-title`}>{t(locale,"Choose a point on the plot")}</h2>
         <span className={styles.equation} aria-label={t(locale,"f of x y equals one half of four x squared plus two x y plus y squared")}>{t(locale,"f(x, y) = ½(4x² + 2xy + y²)")}</span>
       </div>
       <div className={styles.startControls}>

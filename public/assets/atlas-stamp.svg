@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" stroke="#9d402e">
+  <defs>
+    <path id="sky" d="M17 65a47 47 0 0 1 94 0"/>
+    <path id="ground" d="M9 62a55 55 0 0 0 110 0"/>
+    <path id="star" d="M0-5 1-1 5 0 1 1 0 5-1 1-5 0-1-1Z"/>
+  </defs>
+  <circle cx="64" cy="64" r="61" stroke-width="2.3"/>
+  <circle cx="64" cy="64" r="57.5"/>
+  <circle cx="64" cy="64" r="40.5" stroke-width="1.5"/>
+  <g fill="#9d402e" stroke="none" font-family="Georgia, serif" font-weight="bold" text-anchor="middle">
+    <text font-size="13" letter-spacing="2.5"><textPath href="#sky" startOffset="50%">FIELD ATLAS</textPath></text>
+    <text font-size="11" letter-spacing="2.2"><textPath href="#ground" startOffset="50%">YIT XIAANG</textPath></text>
+    <use href="#star" x="15" y="65"/>
+    <use href="#star" x="113" y="65"/>
+  </g>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path stroke-width="2" d="M28 75 46 55 52 61 65 43 81 65 85 60 100 75M39 79 52 61M88 75 81 65M33 82H94M40 87H88M54 92H74"/>
+    <path stroke-width="1.6" d="m56 56 5 1 3-3 4 5 3-3 6 4M65 44 63 52M45 57 44 65 38 72M64 61 51 76M63 66 55 76M84 67 79 75M69 68 76 77"/>
+    <circle cx="83" cy="47" r="6" fill="#9d402e"/>
+    <path d="M83 36V33M92 40 95 37M94 47H98M91 54 94 57M75 39 73 37M38 49H55M46 45H58"/>
+  </g>
+</svg>
