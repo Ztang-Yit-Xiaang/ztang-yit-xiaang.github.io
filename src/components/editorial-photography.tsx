@@ -376,10 +376,12 @@ const photographs=getResumeData(locale).photography as PhotographyItem[];
                   <MapPin className="h-3.5 w-3.5 text-cinnabar" aria-hidden="true" />
                   {selectedPhoto.location}
                 </span>
-                <span className="flex items-center gap-1.5">
-                  <Calendar className="h-3.5 w-3.5 text-cinnabar" aria-hidden="true" />
-                  {selectedPhoto.date}
-                </span>
+                {selectedPhoto.date && (
+                  <span className="flex items-center gap-1.5">
+                    <Calendar className="h-3.5 w-3.5 text-cinnabar" aria-hidden="true" />
+                    {selectedPhoto.date}
+                  </span>
+                )}
               </div>
               <DialogTitle>
                 {selectedPhoto.title}
