@@ -3,7 +3,7 @@
 import { getResumeData, t, type Locale } from "@/lib/i18n";
 
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { Calendar, ChevronLeft, ChevronRight, Expand, MapPin, LayoutGrid, GalleryHorizontal } from "lucide-react";
 import type { PhotographyItem } from "@/data/resume";
@@ -127,10 +127,10 @@ function PhotoCard({
           <p className="print-title">
             {photo.title}
           </p>
-          <p className="print-location">
+          {photo.location && <p className="print-location">
             <MapPin size={13} aria-hidden="true" />
             <span className="truncate">{photo.location}</span>
-          </p>
+          </p>}
         </div>
         <span className="gallery-expand">
           <Expand className="h-4 w-4" aria-hidden="true" />
@@ -234,9 +234,37 @@ function PhotoReel({ children, count, locale }: { children: ReactNode; count: nu
   </div>;
 }
 
+function matchesCategory(photo: PhotographyItem, category: string) {
+  if (category === "art-portraits") return photo.artPortrait;
+  return category === "all" || (photo.category ?? "places") === category;
+}
+
 export function EditorialPhotography({ preview = false, locale = "en" }: { preview?: boolean; locale?: Locale }) {
-const photographs=getResumeData(locale).photography as PhotographyItem[];
+  const photographs = getResumeData(locale).photography as PhotographyItem[];
   const [{ activeCategory, reel }, setView] = useGalleryState("atlasPhotos", { activeCategory: "all", reel: false });
+
+  const followGalleryLink = useEffectEvent(() => {
+    if (window.location.hash === "#art-portraits") setView({ activeCategory: "art-portraits" });
+    else if (window.location.hash === "#gallery") setView({ activeCategory: "all" });
+  });
+
+  useEffect(() => {
+    if (preview) return;
+    followGalleryLink();
+    const onHashChange = () => followGalleryLink();
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, [preview]);
+
+  function selectCategory(category: string) {
+    if (!preview) {
+      const url = new URL(window.location.href);
+      url.hash = category === "art-portraits" ? "art-portraits" : category === "all" ? "gallery" : "";
+      window.history.replaceState(window.history.state, "", url);
+    }
+    setView({ activeCategory: category });
+  }
+
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const openingTrigger = useRef<HTMLButtonElement | null>(null);
@@ -264,11 +292,7 @@ const photographs=getResumeData(locale).photography as PhotographyItem[];
 
   const filteredIndexes = photographs
     .map((_, index) => index)
-    .filter((index) => {
-      if (activeCategory === "all") return true;
-      const cat = photographs[index].category ?? "places";
-      return cat === activeCategory;
-    });
+    .filter(index => matchesCategory(photographs[index], activeCategory));
 
   const categoryIndexes = activeCategory === "all" ? [featuredIndex, ...filteredIndexes.filter(index => index !== featuredIndex)] : filteredIndexes;
   const reelIndexes = categoryIndexes.slice(0, preview ? 5 : undefined);
@@ -297,15 +321,14 @@ const photographs=getResumeData(locale).photography as PhotographyItem[];
   </div>);
 
   return (
-    <section aria-label={t(locale,"Photography")}>
+    <section id={preview ? undefined : "art-portraits"} aria-label={t(locale,"Photography")}>
       <div className="photo-tools">
         <div className="photo-filters" role="group" aria-label={t(locale,"Photography")}>
-          {(["all","places","portraits"] as const).map(category => {
-            const count = category === "all" ? photographs.length :
-              photographs.filter(photo => (photo.category ?? "places") === category).length;
-            const label = {all: "All Photos", places: "Places", portraits: "Portraits"}[category];
+          {(["all","places","portraits","art-portraits"] as const).map(category => {
+            const count = photographs.filter(photo => matchesCategory(photo, category)).length;
+            const label = {all: "All Photos", places: "Places", portraits: "Portraits", "art-portraits": "Art portraits"}[category];
             return <button key={category} type="button" aria-pressed={category === activeCategory}
-              onClick={() => setView({ activeCategory: category })}>{t(locale,label)} <span>{count}</span></button>;
+              onClick={() => selectCategory(category)}>{t(locale,label)} <span>{count}</span></button>;
           })}
         </div>
         <div className="photo-views">
@@ -372,10 +395,10 @@ const photographs=getResumeData(locale).photography as PhotographyItem[];
             >
               <div className="lightbox-meta">
                 <span>{reelIndexes.indexOf(selectedIndex!) + 1} / {reelIndexes.length}</span>
-                <span className="flex items-center gap-1.5">
+                {selectedPhoto.location && <span className="flex items-center gap-1.5">
                   <MapPin className="h-3.5 w-3.5 text-cinnabar" aria-hidden="true" />
                   {selectedPhoto.location}
-                </span>
+                </span>}
                 {selectedPhoto.date && (
                   <span className="flex items-center gap-1.5">
                     <Calendar className="h-3.5 w-3.5 text-cinnabar" aria-hidden="true" />

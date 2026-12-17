@@ -4438,6 +4438,8 @@ html:has(.project-preview[open],.evidence-dialog[open]) { overflow: hidden; }
   .world .coast-stage .story-jump { bottom: 16px; right: calc(5.5% + 14px); }
 }
 .place-guide { max-width: 36ch; font-size: clamp(16px,1.35vw,19px); line-height: 1.6; color: var(--muted); }
+.place-guide .text-link + .text-link { margin-inline-start: 18px; }
+#art-portraits { scroll-margin-top: 64px; }
 .place-guide .text-link { margin-top: 12px; gap: 8px; color: var(--ink); }
 .place-index {
   display: grid; grid-template-columns: repeat(4,minmax(0,1fr));
