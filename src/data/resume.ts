@@ -68,6 +68,7 @@ export interface PhotographyItem {
   description: string;
   category?: "places" | "portraits";
   artPortrait?: boolean;
+  modelNickname?: string;
   alt?: string;
   featured?: boolean;
   overlayLabel?: string;
@@ -1220,6 +1221,7 @@ export const resumeData = {
       date: "",
       description: "She covers one eye with a rose and closes the other.",
       alt: "A smiling woman holds a red rose over one eye against a painted red and orange wall",
+      modelNickname: "Judge",
       artPortrait: true,
       category: "portraits",
       objectPosition: "45% center",
@@ -1333,6 +1335,7 @@ export const resumeData = {
       date: "2022-08-27",
       description: "Blue and violet spokes fan out behind her shoulder.",
       alt: "A woman with clasped hands looks back in front of the blue and violet spokes of a Ferris wheel",
+      modelNickname: "乐乐",
       artPortrait: true,
       category: "portraits",
       objectPosition: "center 13%",

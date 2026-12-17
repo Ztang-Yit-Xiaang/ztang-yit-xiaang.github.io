@@ -395,6 +395,9 @@ export function EditorialPhotography({ preview = false, locale = "en" }: { previ
             >
               <div className="lightbox-meta">
                 <span>{reelIndexes.indexOf(selectedIndex!) + 1} / {reelIndexes.length}</span>
+                {selectedPhoto.modelNickname && (
+                  <span>{locale === "en" ? "Model" : "模特兒"} · {selectedPhoto.modelNickname}</span>
+                )}
                 {selectedPhoto.location && <span className="flex items-center gap-1.5">
                   <MapPin className="h-3.5 w-3.5 text-cinnabar" aria-hidden="true" />
                   {selectedPhoto.location}
