@@ -3451,6 +3451,18 @@
 .lightbox-strip [aria-current] { outline: 2px solid #f7b39a; outline-offset: -1px; }
 .photo-lightbox button:focus-visible { outline-color: #fff8ee; }
 .photo-lightbox .lightbox-caption { min-height: 0; padding: 18px clamp(18px,3vw,36px) 22px; gap: 8px; text-align: left; overflow: auto; overscroll-behavior: contain; }
+.lightbox-story { display: grid; align-content: start; gap: 8px; }
+.lightbox-source { color: #f7b39a; font-size: 13px; width: fit-content; }
+.lightbox-source:hover { text-decoration: underline; }
+.lightbox-notes { border-top: 1px solid #ffffff24; padding-top: 12px; margin-top: 4px; }
+.lightbox-notes dt { color: #f7b39a; font-size: 13px; font-weight: 600; letter-spacing: .04em; }
+.lightbox-notes dd { color: #e2ddd4; font-size: 14px; line-height: 1.55; margin-top: 3px; }
+.lightbox-notes dd + dt { margin-top: 12px; }
+.lightbox-notes .lightbox-settings { font: 12px/1.6 var(--mono); text-wrap: balance; }
+@media (min-width: 850px) {
+  .photo-lightbox .lightbox-caption { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; }
+  .lightbox-notes { border-top: 0; border-left: 1px solid #ffffff24; padding: 0 0 0 28px; margin: 0; }
+}
 .lightbox-caption h2 { font: 480 clamp(24px,2vw,32px)/1.12 var(--serif); }
 .lightbox-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 18px; font: 12px/1.45 var(--mono); color: #dfd8cc; }
 .lightbox-meta svg, .lightbox-meta > span:first-child { color: #efa487; }

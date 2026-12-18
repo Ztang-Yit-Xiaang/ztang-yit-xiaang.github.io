@@ -390,31 +390,47 @@ export function EditorialPhotography({ preview = false, locale = "en" }: { previ
                 aria-label={t(locale,"View next photograph")}><ChevronRight size={20} /></button>
             </div>
             <DialogHeader
+              key={selectedPhoto.image}
               aria-live="polite"
               className="lightbox-caption"
             >
-              <div className="lightbox-meta">
-                <span>{reelIndexes.indexOf(selectedIndex!) + 1} / {reelIndexes.length}</span>
-                {selectedPhoto.modelNickname && (
-                  <span>{locale === "en" ? "Model" : "模特兒"} · {selectedPhoto.modelNickname}</span>
+              <div className="lightbox-story">
+                <div className="lightbox-meta">
+                  <span>{reelIndexes.indexOf(selectedIndex!) + 1} / {reelIndexes.length}</span>
+                  {selectedPhoto.modelNickname && (
+                    <span>{locale === "en" ? "Model" : "模特兒"} · {selectedPhoto.modelNickname}</span>
+                  )}
+                  {selectedPhoto.location && <span className="flex items-center gap-1.5">
+                    <MapPin className="h-3.5 w-3.5 text-cinnabar" aria-hidden="true" />
+                    {selectedPhoto.location}
+                  </span>}
+                  {selectedPhoto.date && (
+                    <span className="flex items-center gap-1.5">
+                      <Calendar className="h-3.5 w-3.5 text-cinnabar" aria-hidden="true" />
+                      {selectedPhoto.date}
+                    </span>
+                  )}
+                </div>
+                <DialogTitle>
+                  {selectedPhoto.title}
+                </DialogTitle>
+                {selectedPhoto.titleSource && (
+                  <a className="lightbox-source" href={selectedPhoto.sourceUrl} target="_blank" rel="noopener noreferrer">
+                    {locale === "en" ? "Title from" : "題名出自"} {selectedPhoto.titleSource} <span aria-hidden="true">↗</span>
+                  </a>
                 )}
-                {selectedPhoto.location && <span className="flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5 text-cinnabar" aria-hidden="true" />
-                  {selectedPhoto.location}
-                </span>}
-                {selectedPhoto.date && (
-                  <span className="flex items-center gap-1.5">
-                    <Calendar className="h-3.5 w-3.5 text-cinnabar" aria-hidden="true" />
-                    {selectedPhoto.date}
-                  </span>
-                )}
+                <DialogDescription>
+                  {selectedPhoto.description}
+                </DialogDescription>
               </div>
-              <DialogTitle>
-                {selectedPhoto.title}
-              </DialogTitle>
-              <DialogDescription>
-                {selectedPhoto.description}
-              </DialogDescription>
+              <dl className="lightbox-notes">
+                <dt>{locale === "en" ? "Camera settings" : "拍攝參數"}</dt>
+                <dd className="lightbox-settings">
+                  {selectedPhoto.camera ?? (locale === "en" ? "No verified camera settings" : "未能核實原始拍攝參數")}
+                </dd>
+                <dt>{locale === "en" ? "Editing suggestion" : "調色建議"}</dt>
+                <dd>{selectedPhoto.editingTip}</dd>
+              </dl>
             </DialogHeader>
           </DialogContent>
         )}
