@@ -3394,6 +3394,12 @@
 .photo-filters { flex-wrap: wrap; }
 .photo-filters button { display: inline-flex; gap: 8px; align-items: baseline; }
 .photo-filters button span { font: 12px var(--mono); }
+.world .photo-tools .work-search { min-width: 0; margin-left: auto; flex-basis: 246px; min-height: 46px; }
+@media (max-width: 1120px) {
+  .photo-tools { display: grid; grid-template-columns: minmax(0,1fr) auto; }
+  .photo-tools .photo-filters { grid-column: 1 / -1; }
+  .world .photo-tools .work-search { margin-left: 0; }
+}
 .photo-views button[aria-pressed="true"] { color: var(--paper); background: var(--red); }
 .contact-sheet { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(12px,1.5vw,24px); }
 .contact-sheet .photo-reel-item { aspect-ratio: 1.08; }
@@ -3484,7 +3490,7 @@
   .lightbox-strip button { width: 48px; }
   .world .photo-filters button { gap: 4px; font-size: 14px; padding-inline: 8px; }
   .photo-views { gap: 0; }
-  .photo-tools { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; margin-bottom: 16px; }
+  .photo-tools { align-items: end; margin-bottom: 16px; }
   .photo-lightbox .lightbox-caption { padding: 16px; }
   .lightbox-meta { gap: 6px 10px; }
 }
@@ -3495,7 +3501,7 @@
   .lightbox-meta span:nth-child(2) { order: 1; flex-basis: 100%; }
 }
 @media(max-width: 415px) {
-  .photo-filters button span { display: none; }
+  .photo-filters button[aria-pressed="false"] span { display: none; }
   .world .photo-filters button { font-size: 13px; padding-inline: 6px; }
 }
 @media(max-width: 355px) {
@@ -4501,6 +4507,12 @@ html:has(.project-preview[open],.evidence-dialog[open]) { overflow: hidden; }
 .daluo-ridge { display: none; }
 #nanjing .place-before { object-position: 50% 40%; }
 #canyons .place-before { object-position: 50% 32%; }
+#two-autumns .place-before { object-position: 50% 36%; }
+#two-autumns .place-after { object-position: 50% 61%; }
+#route-318 .place-before { object-position: 60% 63%; }
+#route-318 .place-after { object-position: 50% 57%; }
+#hong-kong .place-after { object-position: 55% 32%; }
+#seattle .place-after { object-position: 70% 32%; }
 .coast-stage {
   position: relative; isolation: isolate; overflow: clip;
   display: grid; align-items: center; padding-block: clamp(38px,6vw,94px);
@@ -4588,6 +4600,11 @@ html:has(.project-preview[open],.evidence-dialog[open]) { overflow: hidden; }
         position: absolute; inset: 0; width: auto; height: auto; margin: 0; border-radius: 0;
         animation: open-view linear both;
       }
+      /* Fit the opening photograph to the visible print before it expands. */
+      &:is(#two-autumns,#route-318,#hong-kong,#seattle) .coast-frame {
+        --opening: 10% 7% 10% 52%;
+        animation-name: open-pair;
+      }
       & .coast-pan { animation: center-view linear both; }
       & .coast-cliff {
         inset: 50% auto auto 50%; width: var(--rock-width); aspect-ratio: 2/3;
@@ -4633,6 +4650,7 @@ html:has(.project-preview[open],.evidence-dialog[open]) { overflow: hidden; }
         --shift: 0% 18.5%;
         --rock-width: max(190vw,108svh);
         --start-size: .48;
+        &:is(#two-autumns,#route-318,#hong-kong,#seattle) .coast-frame { --opening: 42% 5.5% 5%; }
         & .coast-stage { align-items: start; }
         & .story-jump { --frame-offset: 42svh; }
         & .coast-intro {
@@ -4685,6 +4703,10 @@ html:has(.project-preview[open],.evidence-dialog[open]) { overflow: hidden; }
 @keyframes open-view {
   0%,5% { clip-path: var(--window); }
   39%,100% { clip-path: inset(0 round 0); }
+}
+@keyframes open-pair {
+  0%,5% { inset: var(--opening); border-radius: 6px; }
+  39%,100% { inset: 0; border-radius: 0; }
 }
 @keyframes follow-frame {
   0%,5% { translate: 0 var(--frame-offset,10svh); }

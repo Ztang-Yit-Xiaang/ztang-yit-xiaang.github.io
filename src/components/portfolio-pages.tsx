@@ -19,6 +19,10 @@ export function PhotographyPage({locale="en"}:{locale?:Locale}) {
   const places = [
     { id: "wenzhou", name: zh ? "溫州" : "Wenzhou", first: photo("xiwan-first-light"), last: photo("daluo-overlook"),
       note: zh ? "在西灣等日出，眼前是一條海平線。翻到前一年，在大羅山上，這條線有了起伏。山腳下就是我的家鄉。" : "Waiting for sunrise at Xiwān, I see a single line across the sea. A year earlier, on Mount Daluo, that line rose and fell above my hometown." },
+    { id: "two-autumns", name: zh ? "兩地秋" : "Two autumns", first: photo("leaf-in-wire"), last: photo("second-leaf"),
+      note: zh ? "大一那年，在合工大，一片紅葉卡在鐵絲網裡。五年後到了明州，同樣的光穿過葉脈，這回多了一隻手。" : "In my first autumn at Hefei University of Technology, a fence held a red leaf up to the light. Five years later in Minnesota, a hand took its place." },
+    { id: "route-318", name: zh ? "川藏線" : "Route 318", first: photo("oncoming-white"), last: photo("roadside-plumes"),
+      note: zh ? "先看遠處那輛剛翻過坡頂的白車。八十一秒後，鏡頭低到草尖，公路讓給了幾穗小花。" : "Look for the white car coming over the hill. Eighty-one seconds later, down at grass level, a few pink flowers fill the view." },
     { id: "dalian", name: zh ? "大連" : "Dalian", first: photo("dalian-cave-aperture"), last: photo("dalian-turquoise-coast"),
       note: zh ? "站在洞裡，海只有一小塊。再往前走一步呢？" : "From inside the cave the sea fits in a small window. Take one more step." },
     { id: "beijing", name: zh ? "北京" : "Beijing", first: photo("beijing-dragon-wall"), last: photo("great-wall-winter"),
@@ -31,6 +35,10 @@ export function PhotographyPage({locale="en"}:{locale?:Locale}) {
       note: zh ? "傍晚，沿著棧橋望出去。等到海面那一點銀光褪盡，養馬島的天邊還留著一抹粉色。" : "Look out along the pier. As the silver fades from the water, a little pink lingers over Yangma Island." },
     { id: "canyons", name: zh ? "西南峽谷" : "Canyons", first: photo("canyon-light"), last: photo("canyon-country"),
       note: zh ? "美國西南部的兩道峽谷。一道窄得只容下一線光，另一道把整片天都收了進去。" : "Two canyons in the American Southwest. One lets in a sliver of light. The other holds the whole sky." },
+    { id: "hong-kong", name: zh ? "香港" : "Hong Kong", first: photo("harbour-gold"), last: photo("harbour-shades"),
+      note: zh ? "傍晚，維港的光從碼頭邊鋪到船前。入夜後，整排燈又出現了一次，這回在墨鏡裡。" : "At dusk, a path of light reaches across Victoria Harbour. After dark, a whole row of lights fits into a pair of sunglasses." },
+    { id: "seattle", name: zh ? "西雅圖" : "Seattle", first: photo("city-viewer"), last: photo("seattle-look-back"),
+      note: zh ? "從望遠鏡裡看西雅圖，一次只看得見一小塊。回過身來，整座城都在肩後。" : "Through the telescope I see Seattle one small circle at a time. When I turn around, the whole city fits over one shoulder." },
   ];
   return <div className="photography-page">
     <div className="world-wrap">

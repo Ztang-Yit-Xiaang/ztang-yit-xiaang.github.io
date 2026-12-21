@@ -19,9 +19,9 @@ export function useGalleryState<T extends object>(key: "atlasWork" | "atlasPhoto
     () => undefined,
   );
   const state = saved ?? defaults;
-  function update(change: Partial<T>) {
+  function update(change: Partial<T>, url?: URL) {
     const entry = window.history.state;
-    window.history.replaceState({ ...entry, [key]: { ...state, ...change } }, "");
+    window.history.replaceState({ ...entry, [key]: { ...state, ...change } }, "", url);
     window.dispatchEvent(new Event("gallerychange"));
   }
   return [state, update] as const;

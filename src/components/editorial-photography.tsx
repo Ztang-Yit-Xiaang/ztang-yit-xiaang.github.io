@@ -5,7 +5,7 @@ import { getResumeData, t, type Locale } from "@/lib/i18n";
 
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
-import { Calendar, ChevronLeft, ChevronRight, Expand, MapPin, LayoutGrid, GalleryHorizontal } from "lucide-react";
+import { Calendar, ChevronLeft, ChevronRight, Expand, MapPin, LayoutGrid, GalleryHorizontal, Search, X } from "lucide-react";
 import type { PhotographyItem } from "@/data/resume";
 import { useGalleryState } from "@/components/use-gallery-state";
 import {
@@ -240,14 +240,35 @@ function matchesCategory(photo: PhotographyItem, category: string) {
   return category === "all" || (photo.category ?? "places") === category;
 }
 
+// Both languages share the same photo order. Index only public gallery text.
+const searchText = getResumeData("en").photography.map((photo, index) => {
+  const translated = getResumeData("zh-Hant").photography[index];
+  const place = photo.location;
+  return [
+    photo.title, translated.title, place, translated.location, photo.date, photo.modelNickname,
+    photo.alt, translated.alt,
+    place.includes("Hefei University of Technology") ? "合工大 HFUT" : "",
+    place.includes("University of Minnesota") ? "明大 UMN" : "",
+    place.includes("Seattle") ? "西雅图" : "",
+    place.includes("Sichuan–Tibet") ? "川藏线 318" : "",
+    /Southwestern United States|Monument Valley|Zion National Park|Horseshoe Bend|Grand Canyon/.test(place) ? "美西大環線 美西大环线" : "",
+  ].join(" ").toLowerCase();
+});
+
 export function EditorialPhotography({ preview = false, locale = "en" }: { preview?: boolean; locale?: Locale }) {
   const photographs = getResumeData(locale).photography as PhotographyItem[];
-  const [{ activeCategory, reel }, setView] = useGalleryState("atlasPhotos", { activeCategory: "all", reel: false });
+  const [view, setView] = useGalleryState("atlasPhotos", { activeCategory: "all", reel: false, query: "" });
+  const { activeCategory, reel, query = "" } = view;
+  const search = useRef<HTMLInputElement>(null);
 
   const followGalleryLink = useEffectEvent(() => {
-    const hash = window.location.hash.slice(1);
-    if (hash === "art-portraits" || hash === "university-years") setView({ activeCategory: hash });
-    else if (hash === "gallery") setView({ activeCategory: "all" });
+    const url = new URL(window.location.href);
+    const hash = url.hash.slice(1);
+    const query = url.searchParams.get("q") ?? "";
+    const type = url.searchParams.get("type");
+    if (hash === "art-portraits" || hash === "university-years") setView({ activeCategory: hash, query });
+    else if (hash === "gallery") setView({ activeCategory: type === "places" || type === "portraits" ? type : "all", query });
+    else if (query) setView({ query });
   });
 
   useEffect(() => {
@@ -258,13 +279,18 @@ export function EditorialPhotography({ preview = false, locale = "en" }: { previ
     return () => window.removeEventListener("hashchange", onHashChange);
   }, [preview]);
 
-  function selectCategory(category: string) {
+  function filterPhotos(category: string, text = query) {
     if (!preview) {
       const url = new URL(window.location.href);
-      url.hash = category === "art-portraits" || category === "university-years" ? category : category === "all" ? "gallery" : "";
-      window.history.replaceState(window.history.state, "", url);
+      url.hash = category === "art-portraits" || category === "university-years" ? category : "gallery";
+      if (category === "places" || category === "portraits") url.searchParams.set("type", category);
+      else url.searchParams.delete("type");
+      if (text.trim()) url.searchParams.set("q", text.trim());
+      else url.searchParams.delete("q");
+      setView({ activeCategory: category, query: text }, url);
+    } else {
+      setView({ activeCategory: category });
     }
-    setView({ activeCategory: category });
   }
 
   const touchStart = useRef<{ x: number; y: number } | null>(null);
@@ -292,11 +318,14 @@ export function EditorialPhotography({ preview = false, locale = "en" }: { previ
     0
   );
 
-  const filteredIndexes = photographs
+  const terms = query.trim().toLowerCase().split(/\s+/);
+  const matchingIndexes = photographs
     .map((_, index) => index)
-    .filter(index => matchesCategory(photographs[index], activeCategory));
+    .filter(index => terms.every(term => searchText[index].includes(term)));
+  const filteredIndexes = matchingIndexes.filter(index => matchesCategory(photographs[index], activeCategory));
 
-  const categoryIndexes = activeCategory === "all" ? [featuredIndex, ...filteredIndexes.filter(index => index !== featuredIndex)] : filteredIndexes;
+  const categoryIndexes = activeCategory === "all" && filteredIndexes.includes(featuredIndex)
+    ? [featuredIndex, ...filteredIndexes.filter(index => index !== featuredIndex)] : filteredIndexes;
   const reelIndexes = categoryIndexes.slice(0, preview ? 5 : undefined);
   const selectedPhoto = selectedIndex === null ? null : photographs[selectedIndex];
 
@@ -327,12 +356,22 @@ export function EditorialPhotography({ preview = false, locale = "en" }: { previ
       <div className="photo-tools" id={preview ? undefined : "university-years"}>
         <div className="photo-filters" role="group" aria-label={t(locale,"Photography")}>
           {(["all","places","portraits","art-portraits","university-years"] as const).map(category => {
-            const count = photographs.filter(photo => matchesCategory(photo, category)).length;
+            const count = matchingIndexes.filter(index => matchesCategory(photographs[index], category)).length;
             const label = {all: "All Photos", places: "Places", portraits: "Portraits", "art-portraits": "Art portraits", "university-years": "University years"}[category];
             return <button key={category} type="button" aria-pressed={category === activeCategory}
-              onClick={() => selectCategory(category)}>{t(locale,label)} <span>{count}</span></button>;
+              onClick={() => filterPhotos(category)}>{t(locale,label)} <span>{count}</span></button>;
           })}
         </div>
+        {!preview && <div className="work-search">
+          <Search size={17} aria-hidden="true" />
+          <input type="search" ref={search} value={query} placeholder={t(locale,"Title, place or year")}
+            aria-label={t(locale,"Search photographs by title, place or year")}
+            onChange={event => filterPhotos(activeCategory, event.target.value)} />
+          {query && <button type="button" aria-label={t(locale,"Clear search")}
+            onClick={() => { filterPhotos(activeCategory, ""); search.current?.focus({ preventScroll: true }); }}>
+            <X size={16} aria-hidden="true" />
+          </button>}
+        </div>}
         <div className="photo-views">
           <button type="button" title={t(locale,"Grid view")} aria-label={t(locale,"Grid view")} aria-pressed={!reel} onClick={() => setView({ reel: false })}>
             <LayoutGrid size={18} aria-hidden="true" />
@@ -343,7 +382,12 @@ export function EditorialPhotography({ preview = false, locale = "en" }: { previ
         </div>
       </div>
       <p className="sr-only" aria-live="polite">{locale==="en" ? reelIndexes.length+" photographs in "+activeCategory+"." : "共 "+reelIndexes.length+" 張照片。"}</p>
-      {reel ? <PhotoReel key={activeCategory} count={reelIndexes.length} locale={locale}>{cards}</PhotoReel>
+      {!reelIndexes.length ? <div className="work-empty">
+        <h2>{t(locale,"No matching photographs")}</h2>
+        <button type="button" onClick={() => { filterPhotos("all", ""); search.current?.focus({ preventScroll: true }); }}>
+          {t(locale,"Clear search and filters")}
+        </button>
+      </div> : reel ? <PhotoReel key={activeCategory + ":" + query} count={reelIndexes.length} locale={locale}>{cards}</PhotoReel>
         : <div key={activeCategory} className="contact-sheet">{cards}</div>}
 
       {/* Lightbox Dialog */}
