@@ -236,6 +236,7 @@ function PhotoReel({ children, count, locale }: { children: ReactNode; count: nu
 
 function matchesCategory(photo: PhotographyItem, category: string) {
   if (category === "art-portraits") return photo.artPortrait;
+  if (category === "university-years") return photo.universityYears;
   return category === "all" || (photo.category ?? "places") === category;
 }
 
@@ -244,8 +245,9 @@ export function EditorialPhotography({ preview = false, locale = "en" }: { previ
   const [{ activeCategory, reel }, setView] = useGalleryState("atlasPhotos", { activeCategory: "all", reel: false });
 
   const followGalleryLink = useEffectEvent(() => {
-    if (window.location.hash === "#art-portraits") setView({ activeCategory: "art-portraits" });
-    else if (window.location.hash === "#gallery") setView({ activeCategory: "all" });
+    const hash = window.location.hash.slice(1);
+    if (hash === "art-portraits" || hash === "university-years") setView({ activeCategory: hash });
+    else if (hash === "gallery") setView({ activeCategory: "all" });
   });
 
   useEffect(() => {
@@ -259,7 +261,7 @@ export function EditorialPhotography({ preview = false, locale = "en" }: { previ
   function selectCategory(category: string) {
     if (!preview) {
       const url = new URL(window.location.href);
-      url.hash = category === "art-portraits" ? "art-portraits" : category === "all" ? "gallery" : "";
+      url.hash = category === "art-portraits" || category === "university-years" ? category : category === "all" ? "gallery" : "";
       window.history.replaceState(window.history.state, "", url);
     }
     setView({ activeCategory: category });
@@ -322,11 +324,11 @@ export function EditorialPhotography({ preview = false, locale = "en" }: { previ
 
   return (
     <section id={preview ? undefined : "art-portraits"} aria-label={t(locale,"Photography")}>
-      <div className="photo-tools">
+      <div className="photo-tools" id={preview ? undefined : "university-years"}>
         <div className="photo-filters" role="group" aria-label={t(locale,"Photography")}>
-          {(["all","places","portraits","art-portraits"] as const).map(category => {
+          {(["all","places","portraits","art-portraits","university-years"] as const).map(category => {
             const count = photographs.filter(photo => matchesCategory(photo, category)).length;
-            const label = {all: "All Photos", places: "Places", portraits: "Portraits", "art-portraits": "Art portraits"}[category];
+            const label = {all: "All Photos", places: "Places", portraits: "Portraits", "art-portraits": "Art portraits", "university-years": "University years"}[category];
             return <button key={category} type="button" aria-pressed={category === activeCategory}
               onClick={() => selectCategory(category)}>{t(locale,label)} <span>{count}</span></button>;
           })}

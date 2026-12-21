@@ -38,8 +38,11 @@ export function PhotographyPage({locale="en"}:{locale?:Locale}) {
         <div><p className="kicker red">{t(locale,"Visual journal / 攝影日誌")}</p><h1>{t(locale,"Photography.")}</h1></div>
         <div className="place-guide">
           <p>{zh ? "選一個地方，往下捲動，看看兩張照片之間的故事。" : "Pick a place and scroll from one photograph into the next."}</p>
-          <a className="text-link" href="#art-portraits">{t(locale,"Art portraits")} <ArrowDown size={16} aria-hidden="true" /></a>
-          <a className="text-link" href="#gallery">{zh ? "瀏覽全部照片" : "All photographs"} <ArrowDown size={16} aria-hidden="true" /></a>
+          <div className="flex flex-wrap gap-x-5">
+            <a className="text-link" href="#university-years">{t(locale,"University years")} <ArrowDown size={16} aria-hidden="true" /></a>
+            <a className="text-link" href="#art-portraits">{t(locale,"Art portraits")} <ArrowDown size={16} aria-hidden="true" /></a>
+            <a className="text-link" href="#gallery">{zh ? "瀏覽全部照片" : "All photographs"} <ArrowDown size={16} aria-hidden="true" /></a>
+          </div>
         </div>
       </header>
       <nav className="place-index" id="places" aria-label={zh ? "攝影地點" : "Photographs by place"} tabIndex={-1}>
