@@ -241,8 +241,11 @@ function matchesCategory(photo: PhotographyItem, category: string) {
 }
 
 // Both languages share the same photo order. Index only public gallery text.
-const searchText = getResumeData("en").photography.map((photo, index) => {
-  const translated = getResumeData("zh-Hant").photography[index];
+const englishPhotos = getResumeData("en").photography;
+const chinesePhotos = getResumeData("zh-Hant").photography;
+const years = [...new Set(englishPhotos.map(photo => photo.date.slice(0, 4)).filter(Boolean))].sort();
+const searchText = englishPhotos.map((photo, index) => {
+  const translated = chinesePhotos[index];
   const place = photo.location;
   return [
     photo.title, translated.title, place, translated.location, photo.date, photo.modelNickname,
@@ -318,10 +321,17 @@ export function EditorialPhotography({ preview = false, locale = "en" }: { previ
     0
   );
 
-  const terms = query.trim().toLowerCase().split(/\s+/);
-  const matchingIndexes = photographs
+  const words = query.trim().split(/\s+/).filter(Boolean);
+  const year = words.find(word => years.includes(word));
+  const otherWords = words.filter(word => word !== year);
+  const terms = otherWords.map(word => word.toLowerCase());
+  const acrossYears = photographs
     .map((_, index) => index)
     .filter(index => terms.every(term => searchText[index].includes(term)));
+  const availableYears = new Set(acrossYears
+    .filter(index => matchesCategory(photographs[index], activeCategory))
+    .map(index => photographs[index].date.slice(0, 4)));
+  const matchingIndexes = year ? acrossYears.filter(index => photographs[index].date.startsWith(year)) : acrossYears;
   const filteredIndexes = matchingIndexes.filter(index => matchesCategory(photographs[index], activeCategory));
 
   const categoryIndexes = activeCategory === "all" && filteredIndexes.includes(featuredIndex)
@@ -347,7 +357,7 @@ export function EditorialPhotography({ preview = false, locale = "en" }: { previ
     });
   }
 
-  const cards = reelIndexes.map(index => <div className="photo-reel-item" key={photographs[index].image}>
+  const cards = reelIndexes.map(index => <div className="photo-reel-item" data-wide={photographs[index].wide || undefined} key={photographs[index].image}>
     <PhotoCard locale={locale} photo={photographs[index]} index={index} onOpen={openPhoto} />
   </div>);
 
@@ -380,6 +390,13 @@ export function EditorialPhotography({ preview = false, locale = "en" }: { previ
             <GalleryHorizontal size={19} aria-hidden="true" />
           </button>
         </div>
+        {!preview && <div className="photo-years" role="group" aria-label={locale === "en" ? "Filter by year" : "按年份篩選"}>
+          {years.map(value => <button type="button" key={value} aria-pressed={year === value}
+            disabled={year !== value && !availableYears.has(value)}
+            onClick={() => filterPhotos(activeCategory, (year === value ? otherWords : [...otherWords, value]).join(" "))}>
+            {value}
+          </button>)}
+        </div>}
       </div>
       <p className="sr-only" aria-live="polite">{locale==="en" ? reelIndexes.length+" photographs in "+activeCategory+"." : "共 "+reelIndexes.length+" 張照片。"}</p>
       {!reelIndexes.length ? <div className="work-empty">

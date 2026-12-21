@@ -3394,6 +3394,14 @@
 .photo-filters { flex-wrap: wrap; }
 .photo-filters button { display: inline-flex; gap: 8px; align-items: baseline; }
 .photo-filters button span { font: 12px var(--mono); }
+.photo-years {
+  display: flex; flex-basis: 100%; grid-column: 1 / -1; gap: clamp(0px,1vw,16px);
+  font: 13px var(--mono); color: var(--muted);
+}
+.photo-years button { flex: 1 1 0; max-width: 64px; min-height: 40px; border-radius: 4px; }
+.photo-years button:disabled { opacity: .46; cursor: default; }
+.photo-years button:enabled:hover { color: var(--red); background: var(--wash); }
+.photo-years button[aria-pressed="true"] { color: var(--red); text-decoration: underline 2px; text-underline-offset: 6px; }
 .world .photo-tools .work-search { min-width: 0; margin-left: auto; flex-basis: 246px; min-height: 46px; }
 @media (max-width: 1120px) {
   .photo-tools { display: grid; grid-template-columns: minmax(0,1fr) auto; }
@@ -3401,16 +3409,31 @@
   .world .photo-tools .work-search { margin-left: 0; }
 }
 .photo-views button[aria-pressed="true"] { color: var(--paper); background: var(--red); }
-.contact-sheet { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(12px,1.5vw,24px); }
-.contact-sheet .photo-reel-item { aspect-ratio: 1.08; }
-.contact-sheet .photo-reel-item:is(:first-child,:nth-child(14)):not(:nth-last-child(2)) { grid-column: span 2; grid-row: span 2; }
-.contact-sheet:has(> :last-child:nth-child(2)) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+/* Let each row absorb leftover space without changing the lightbox order. */
+.contact-sheet {
+  --columns: 4;
+  --gap: clamp(12px,1.5vw,24px);
+  --print: calc((100% + var(--gap)) / var(--columns) - var(--gap));
+  display: flex; flex-wrap: wrap; gap: var(--gap); align-items: stretch;
+}
+.contact-sheet .photo-reel-item {
+  flex: 1 0 var(--print); aspect-ratio: 1.08;
+  max-width: 900px; max-height: 74svh; margin-inline: auto;
+}
+.contact-sheet .photo-reel-item:is(:first-child,:nth-child(14)):not(:nth-last-child(2),[data-wide]),
+.contact-sheet .photo-reel-item[data-wide] {
+  flex-basis: calc(2 * var(--print) + var(--gap)); aspect-ratio: 1.52;
+}
+.contact-sheet .photo-reel-item[data-wide] { aspect-ratio: 16 / 9; }
+.contact-sheet .photo-reel-item:only-child { max-width: 720px; }
+.contact-sheet:has(> :last-child:nth-child(2)) { --columns: 2; }
 .photo-gallery-card {
   isolation: isolate; position: relative; display: block; overflow: hidden;
   height: 100%; width: 100%; text-align: left; border-radius: 5px;
   background: var(--wash); color: #fffdf7;
 }
 .photo-reel .photo-gallery-card { aspect-ratio: 4 / 5; }
+.photo-reel [data-wide] .photo-gallery-card { aspect-ratio: 16 / 9; }
 .photo-gallery-image { object-fit: cover; }
 .print-shade { position: absolute; inset: 0; background: linear-gradient(transparent 42%,rgb(12 13 11 / .08) 54%,rgb(10 12 9 / .8)); }
 .gallery-script { position: absolute; left: 6%; top: 4%; transform: rotate(-4deg); font: 500 clamp(44px,5.4vw,80px)/1 var(--font-caveat); text-shadow: 0 2px 12px #181a1799; }
@@ -3476,12 +3499,12 @@
 .photo-lightbox [data-slot="dialog-close"] { color: white; background: #171814d9; border: 1px solid #ffffff38; }
 .photo-lightbox :is([data-slot="dialog-close"],.lightbox-nav > button):hover { background: #fff8ee; color: #272820; }
 @media(max-width: 1080px) {
-  .contact-sheet { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .contact-sheet { --columns: 3; }
 }
 @media(max-width: 760px) {
-  .contact-sheet { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .contact-sheet { --columns: 2; --gap: 10px; }
   .contact-sheet .photo-reel-item { aspect-ratio: .82; }
-  .contact-sheet .photo-reel-item:is(:first-child,:nth-child(14)):not(:nth-last-child(2)) { grid-row: auto; aspect-ratio: 1.45; }
+  .photo-years { gap: 0; font-size: clamp(11px,3vw,13px); }
   .contact-sheet .gallery-caption { padding: 12px; }
   .contact-sheet .print-title { font-size: 17px; }
   .contact-sheet .print-location, .contact-sheet .gallery-expand { display: none; }
@@ -4513,6 +4536,17 @@ html:has(.project-preview[open],.evidence-dialog[open]) { overflow: hidden; }
 #route-318 .place-after { object-position: 50% 57%; }
 #hong-kong .place-after { object-position: 55% 32%; }
 #seattle .place-after { object-position: 70% 32%; }
+#hefei .place-before { object-position: 50% 60%; }
+#hefei .place-after { object-position: 25% 45%; }
+#minnesota .place-before { object-position: 89% 31%; }
+#minnesota .place-after { object-position: 66% 30%; }
+#hangzhou .place-before { object-position: 48% 10%; }
+#hangzhou .place-after { object-position: 100% 41%; }
+#washington-dc .place-before { object-position: 50% 68%; }
+#washington-dc .place-after { object-position: 72% 16%; }
+@media (prefers-reduced-motion:reduce), (max-height:579px) {
+  :is(#hangzhou,#washington-dc,#minnesota) .story-jump { right: auto; left: calc(52% + 18px); }
+}
 .coast-stage {
   position: relative; isolation: isolate; overflow: clip;
   display: grid; align-items: center; padding-block: clamp(38px,6vw,94px);
@@ -4531,6 +4565,7 @@ html:has(.project-preview[open],.evidence-dialog[open]) { overflow: hidden; }
 .coast-arch, .coast-caption { display: none; }
 @media (max-width:760px) {
   .coast-stage { display: block; padding-bottom: 0; }
+  :is(#hangzhou,#washington-dc,#minnesota) .story-jump { right: auto; left: calc(5.5% + 14px); }
   .world .coast-stage .coast-intro { padding-right: 0; margin-bottom: 28px; }
   .world .coast-stage h2 { font-size: clamp(38px,10vw,62px); max-width: 13ch; }
   .coast-frame { width: 89%; margin: auto; height: 55svh; }
@@ -4601,7 +4636,7 @@ html:has(.project-preview[open],.evidence-dialog[open]) { overflow: hidden; }
         animation: open-view linear both;
       }
       /* Fit the opening photograph to the visible print before it expands. */
-      &:is(#two-autumns,#route-318,#hong-kong,#seattle) .coast-frame {
+      &:is(#two-autumns,#hefei,#minnesota,#route-318,#hong-kong,#seattle,#hangzhou,#washington-dc) .coast-frame {
         --opening: 10% 7% 10% 52%;
         animation-name: open-pair;
       }
@@ -4650,7 +4685,7 @@ html:has(.project-preview[open],.evidence-dialog[open]) { overflow: hidden; }
         --shift: 0% 18.5%;
         --rock-width: max(190vw,108svh);
         --start-size: .48;
-        &:is(#two-autumns,#route-318,#hong-kong,#seattle) .coast-frame { --opening: 42% 5.5% 5%; }
+        &:is(#two-autumns,#hefei,#minnesota,#route-318,#hong-kong,#seattle,#hangzhou,#washington-dc) .coast-frame { --opening: 42% 5.5% 5%; }
         & .coast-stage { align-items: start; }
         & .story-jump { --frame-offset: 42svh; }
         & .coast-intro {
