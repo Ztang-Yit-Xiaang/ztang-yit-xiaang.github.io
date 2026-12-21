@@ -362,7 +362,12 @@ export function EditorialPhotography({ preview = false, locale = "en" }: { previ
     });
   }
 
-  const cards = reelIndexes.map(index => <div className="photo-reel-item" data-wide={photographs[index].wide || undefined} key={photographs[index].image}>
+  const cards = reelIndexes.map(index => <div
+    className="photo-reel-item"
+    data-wide={photographs[index].wide || undefined}
+    data-tall={photographs[index].tall || undefined}
+    key={photographs[index].image}
+  >
     <PhotoCard locale={locale} photo={photographs[index]} index={index} onOpen={openPhoto} />
   </div>);
 
