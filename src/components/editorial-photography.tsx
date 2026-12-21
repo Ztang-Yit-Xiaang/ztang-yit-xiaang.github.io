@@ -99,6 +99,7 @@ function PhotoCard({
       aria-label={t(locale,`Open ${photo.title} in the photography lightbox`)}
       aria-haspopup="dialog"
       className="photo-gallery-card group"
+      data-caption-top={photo.captionTop || undefined}
     >
       <Image
         src={photo.thumbnail}

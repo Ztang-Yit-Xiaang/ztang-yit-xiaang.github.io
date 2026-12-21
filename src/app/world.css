@@ -3438,6 +3438,8 @@
 .print-shade { position: absolute; inset: 0; background: linear-gradient(transparent 42%,rgb(12 13 11 / .08) 54%,rgb(10 12 9 / .8)); }
 .gallery-script { position: absolute; left: 6%; top: 4%; transform: rotate(-4deg); font: 500 clamp(44px,5.4vw,80px)/1 var(--font-caveat); text-shadow: 0 2px 12px #181a1799; }
 .gallery-caption { position: absolute; inset: auto 0 0; display: flex; align-items: end; justify-content: space-between; gap: 8px; padding: clamp(14px,1.5vw,24px); }
+.photo-gallery-card[data-caption-top] .gallery-caption { inset: 0 0 auto; align-items: start; }
+.photo-gallery-card[data-caption-top] .print-shade { transform: scaleY(-1); }
 .print-title { font: 470 clamp(19px,1.55vw,24px)/1.1 var(--serif); text-wrap: balance; }
 .print-location { display: flex; align-items: center; gap: 5px; font-size: 12px; margin-top: 7px; }
 .print-location svg { flex: none; }
