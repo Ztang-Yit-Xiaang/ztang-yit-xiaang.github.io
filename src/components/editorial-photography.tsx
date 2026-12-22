@@ -264,6 +264,10 @@ function PhotoReel({ children, count, locale }: { children: ReactNode; count: nu
   </div>;
 }
 
+function signed(value: number, digits = 0) {
+  return (value > 0 ? "+" : "") + value.toFixed(digits);
+}
+
 function matchesCategory(photo: PhotographyItem, category: string) {
   if (category === "art-portraits") return photo.artPortrait;
   if (category === "university-years") return photo.universityYears;
@@ -281,6 +285,7 @@ const searchText = englishPhotos.map((photo, index) => {
   return [
     photo.title, translated.title, place, translated.location, photo.date, photo.modelNickname,
     photo.alt, translated.alt, camera,
+    photo.adjustments ? "XMP 修圖記錄 修图记录 調色紀錄 调色记录" : "",
     camera === "Canon PowerShot A400" ? "CCD" : "",
     place.includes("Hefei University of Technology") ? "合工大 合肥工业大学 HFUT" : "",
     place.includes("University of Minnesota") ? "明大 明尼苏达大学" : "",
@@ -547,6 +552,19 @@ export function EditorialPhotography({ preview = false, locale = "en" }: { previ
                 <dd className="lightbox-settings">
                   {selectedPhoto.camera ?? (locale === "en" ? "No verified camera settings" : "未能核實原始拍攝參數")}
                 </dd>
+                {selectedPhoto.adjustments && (
+                  <>
+                    <dt>{locale === "en" ? "Saved adjustments · XMP" : "修圖記錄 · XMP"}</dt>
+                    <dd className="lightbox-settings">
+                      {locale === "en" ? "Exposure" : "曝光"} {signed(selectedPhoto.adjustments.exposure, 2)} EV
+                      {" · "}{locale === "en" ? "Highlights" : "亮部"} {signed(selectedPhoto.adjustments.highlights)}
+                      {" · "}{locale === "en" ? "Shadows" : "陰影"} {signed(selectedPhoto.adjustments.shadows)}
+                      {selectedPhoto.adjustments.tint != null && (
+                        <>{" · "}{locale === "en" ? "Tint" : "色調"} {signed(selectedPhoto.adjustments.tint)}</>
+                      )}
+                    </dd>
+                  </>
+                )}
                 <dt>{locale === "en" ? "Editing suggestion" : "調色建議"}</dt>
                 <dd>{selectedPhoto.editingTip}</dd>
               </dl>
