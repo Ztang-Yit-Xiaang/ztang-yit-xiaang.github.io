@@ -299,7 +299,13 @@ const searchText = englishPhotos.map((photo, index) => {
     /Sichuan–Tibet|Lhasa/.test(place) ? "川藏線 川藏线 318" : "",
     place.includes("Lhasa") ? "拉萨 Tibet 西藏" : "",
     place.includes("Potala Palace") ? "布达拉宫" : "",
-    /Southwestern United States|Monument Valley|Zion National Park|Horseshoe Bend|Grand Canyon/.test(place) ? "美西大環線 美西大环线" : "",
+    /Southwestern United States|Monument Valley|Zion National Park|Horseshoe Bend|Grand Canyon|Hoover Dam|Antelope Canyon/.test(place) ? "美西大環線 美西大环线 Southwest" : "",
+    place.includes("Antelope Canyon") ? "羚羊峡谷" : "",
+    place.includes("Grand Canyon") ? "大峡谷" : "",
+    place.includes("Horseshoe Bend") ? "马蹄湾" : "",
+    place.includes("Hoover Dam") ? "胡佛大坝 胡佛水坝 胡佛大壩" : "",
+    place.includes("Monument Valley") ? "纪念碑谷" : "",
+    place.includes("Zion National Park") ? "锡安国家公园" : "",
   ].join(" ").toLowerCase();
 });
 
