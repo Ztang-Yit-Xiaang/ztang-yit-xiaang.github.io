@@ -292,6 +292,7 @@ const searchText = englishPhotos.map((photo, index) => {
     photo.title, translated.title, place, translated.location, photo.date, photo.modelNickname,
     photo.alt, translated.alt, camera, photo.titleSource, translated.titleSource,
     translated.titleSource?.includes("張岱") ? "张岱 湖心亭看雪" : "",
+    translated.titleSource?.includes("韓愈") ? "韩愈 昼月" : "",
     photo.titleSource ? "Poetry 詩詞 诗词 題名出處 题名出处" : "",
     degreeCeremony || /graduat|commencement|mortarboard|學位|畢業/i.test(subject) ||
       (campus && ["2022-06-08", "2023-06-06", "2023-06-10"].includes(day)) ? "Graduation 畢業 毕业" : "",
@@ -332,13 +333,16 @@ const searchText = englishPhotos.map((photo, index) => {
     /Sichuan–Tibet|Lhasa/.test(place) ? "川藏線 川藏线 318" : "",
     place.includes("Lhasa") ? "拉萨 Tibet 西藏" : "",
     place.includes("Potala Palace") ? "布达拉宫" : "",
-    /Southwestern United States|Monument Valley|Zion National Park|Horseshoe Bend|Grand Canyon|Hoover Dam|Antelope Canyon/.test(place) || translated.alt?.includes("美西大環線") ? "美西大環線 美西大环线 Southwest" : "",
+    /Southwestern United States|Monument Valley|Zion National Park|Horseshoe Bend|Grand Canyon|Hoover Dam|Antelope Canyon|Death Valley/.test(place) || translated.alt?.includes("美西大環線") ? "美西大環線 美西大环线 Southwest" : "",
     place.includes("Antelope Canyon") ? "羚羊峡谷" : "",
     place.includes("Grand Canyon") ? "大峡谷" : "",
     place.includes("Horseshoe Bend") ? "马蹄湾" : "",
     place.includes("Hoover Dam") ? "胡佛大坝 胡佛水坝 胡佛大壩" : "",
     place.includes("Monument Valley") ? "纪念碑谷" : "",
     place.includes("Zion National Park") ? "锡安国家公园" : "",
+    place.includes("Death Valley") ? "死亡谷国家公园 加利福尼亞 加利福尼亚" : "",
+    place.includes("Badwater Basin") ? "恶水盆地" : "",
+    place.includes("Natural Bridge") ? "天然桥" : "",
   ].join(" ").toLowerCase();
 });
 
