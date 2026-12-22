@@ -81,6 +81,10 @@ jobs:
           name: ${{ env.PAGES_ARTIFACT }}
           path: ./out
 
+      # Pages can list artifacts before the latest upload becomes visible.
+      - name: Allow the Pages artifact to propagate
+        run: sleep 10
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
