@@ -4551,6 +4551,14 @@ html:has(.project-preview[open],.evidence-dialog[open]) { overflow: hidden; }
 #hangzhou .place-after { object-position: 100% 41%; }
 #washington-dc .place-before { object-position: 50% 68%; }
 #washington-dc .place-after { object-position: 72% 16%; }
+#two-campuses .place-before { object-position: 43% 37%; }
+#two-campuses .place-after { object-position: 18% 73%; }
+#duluth .place-before { object-position: 60% 54%; }
+#duluth .place-after { object-position: 35% 60%; }
+#bryce .place-before { object-position: 64% 59%; }
+#bryce .place-after { object-position: 55% 65%; }
+#death-valley .place-before { object-position: 51% 70%; }
+#death-valley .place-after { object-position: 57% 50%; }
 @media (prefers-reduced-motion:reduce), (max-height:579px) {
   :is(#hangzhou,#washington-dc,#minnesota) .story-jump { right: auto; left: calc(52% + 18px); }
 }
@@ -4643,9 +4651,22 @@ html:has(.project-preview[open],.evidence-dialog[open]) { overflow: hidden; }
         animation: open-view linear both;
       }
       /* Fit the opening photograph to the visible print before it expands. */
-      &:is(#two-autumns,#hefei,#minnesota,#route-318,#hong-kong,#seattle,#hangzhou,#washington-dc) .coast-frame {
+      &:is(#two-autumns,#two-campuses,#duluth,#bryce,#death-valley,#hefei,#minnesota,#route-318,#hong-kong,#seattle,#hangzhou,#washington-dc) .coast-frame {
         --opening: 10% 7% 10% 52%;
         animation-name: open-pair;
+      }
+      /* Keep the full badge, the lawn monogram and the departing boat in view. */
+      @media (min-width:761px) {
+        &:is(#two-campuses,#duluth) {
+          --print-inset: max(10svh,50svh - 17.5vw);
+          & .coast-frame { --opening: var(--print-inset) 7% var(--print-inset) 52%; }
+          & .story-jump { --frame-offset: max(0px,var(--print-inset) - 3svh - 56px); }
+        }
+        &#two-campuses .coast-caption {
+          justify-content: start; padding-top: 9svh;
+          background: linear-gradient(155deg,#0c2023dc,transparent 54%);
+        }
+        &#two-campuses .coast-place { font-size: min(7.8vw,14svh); }
       }
       & .coast-pan { animation: center-view linear both; }
       & .coast-cliff {
@@ -4692,9 +4713,16 @@ html:has(.project-preview[open],.evidence-dialog[open]) { overflow: hidden; }
         --shift: 0% 18.5%;
         --rock-width: max(190vw,108svh);
         --start-size: .48;
-        &:is(#two-autumns,#hefei,#minnesota,#route-318,#hong-kong,#seattle,#hangzhou,#washington-dc) .coast-frame { --opening: 42% 5.5% 5%; }
+        &:is(#two-autumns,#two-campuses,#duluth,#bryce,#death-valley,#hefei,#minnesota,#route-318,#hong-kong,#seattle,#hangzhou,#washington-dc) .coast-frame { --opening: 42% 5.5% 5%; }
         & .coast-stage { align-items: start; }
         & .story-jump { --frame-offset: 42svh; }
+        &:is(#two-campuses,#duluth) {
+          & .story-jump { --frame-offset: calc(38svh - 46px); }
+          & .coast-frame > img { max-height: min(66vw,32svh); }
+          & .place-before { animation-name: lift-print; }
+          & .place-after { animation-name: show-companion; }
+          & .coast-caption { background: none; color: var(--ink); padding: 0 5.5vw 3.5svh; }
+        }
         & .coast-intro {
           height: 42svh; margin-block: 0;
           display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 0;
@@ -4749,6 +4777,14 @@ html:has(.project-preview[open],.evidence-dialog[open]) { overflow: hidden; }
 @keyframes open-pair {
   0%,5% { inset: var(--opening); border-radius: 6px; }
   39%,100% { inset: 0; border-radius: 0; }
+}
+@keyframes lift-print {
+  0%,5% { top: 46%; transform: translateY(-50%); }
+  39%,100% { top: 44%; transform: translateY(calc(-100% - 4px)); }
+}
+@keyframes show-companion {
+  0%,33% { top: 44%; opacity: 0; transform: translateY(36px); }
+  64%,100% { top: 44%; opacity: 1; transform: translateY(4px); }
 }
 @keyframes follow-frame {
   0%,5% { translate: 0 var(--frame-offset,10svh); }
