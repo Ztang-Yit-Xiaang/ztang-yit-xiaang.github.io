@@ -3,7 +3,7 @@
 import { getResumeData, t, type Locale } from "@/lib/i18n";
 
 
-import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { Calendar, ChevronLeft, ChevronRight, Expand, MapPin, LayoutGrid, GalleryHorizontal, Search, X } from "lucide-react";
 import type { PhotographyItem } from "@/data/resume";
@@ -79,7 +79,7 @@ function LightboxImage({ photo, animate, locale }: { photo: PhotographyItem; ani
   </>;
 }
 
-function PhotoCard({
+const PhotoCard = memo(function PhotoCard({
   photo,
   index,
   onOpen,
@@ -139,7 +139,20 @@ function PhotoCard({
       </div>
     </button>
   );
-}
+});
+
+const LightboxThumbnail = memo(function LightboxThumbnail({ photo, index, active, onSelect }: {
+  photo: PhotographyItem;
+  index: number;
+  active: boolean;
+  onSelect: (index: number, animate: boolean) => void;
+}) {
+  return <button type="button" tabIndex={active ? 0 : -1}
+    aria-label={photo.title} aria-current={active || undefined}
+    onClick={event => onSelect(index, event.detail > 0)}>
+    <Image src={photo.thumbnail} alt="" width={76} height={54} draggable={false} />
+  </button>;
+});
 
 function PhotoReel({ children, count, locale }: { children: ReactNode; count: number; locale: Locale }) {
   const track = useRef<HTMLDivElement>(null);
@@ -151,25 +164,41 @@ function PhotoReel({ children, count, locale }: { children: ReactNode; count: nu
     if (!element) return;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     let pending = 0;
+    // The track and every print have fixed dimensions between resizes.
+    // Read all geometry before applying transforms to nearby prints.
+    const prints = Array.from(element.children, child => ({
+      card: child as HTMLElement, middle: 0, width: 0, progress: 0,
+    }));
+    let half = 0;
     const update = () => {
-      const center = element.scrollLeft + element.clientWidth / 2;
+      const center = element.scrollLeft + half;
+      const reduce = preference.matches;
       let nearest = 0;
       let distance = Infinity;
-      Array.from(element.children).forEach((child, index) => {
-        const card = child as HTMLElement;
-        const offset = card.offsetLeft + card.offsetWidth / 2 - center;
-        const progress = Math.max(-1.5, Math.min(1.5, offset / (card.offsetWidth + 24)));
-        card.style.transform = preference.matches ? "" : `perspective(1000px) rotateY(${-progress * 14}deg) translateY(${Math.abs(progress) * 10}px) scale(${1 - Math.abs(progress) * .08})`;
+      prints.forEach((print, index) => {
+        const offset = print.middle - center;
         if (Math.abs(offset) < distance) { distance = Math.abs(offset); nearest = index; }
+        const progress = reduce || Math.abs(offset) > half + print.width * 2 ? 0
+          : Math.max(-1.5, Math.min(1.5, offset / (print.width + 24)));
+        if (progress === print.progress) return;
+        print.progress = progress;
+        print.card.style.transform = progress === 0 ? "" : `perspective(1000px) rotateY(${-progress * 14}deg) translateY(${Math.abs(progress) * 10}px) scale(${1 - Math.abs(progress) * .08})`;
       });
       setActive(nearest);
     };
     const schedule = () => { cancelAnimationFrame(pending); pending = requestAnimationFrame(update); };
-    const resize = new ResizeObserver(schedule);
+    const resize = new ResizeObserver(() => {
+      half = element.clientWidth / 2;
+      for (const print of prints) {
+        print.width = print.card.offsetWidth;
+        print.middle = print.card.offsetLeft + print.width / 2;
+      }
+      schedule();
+    });
     resize.observe(element);
+    resize.observe(prints[0].card);
     element.addEventListener("scroll", schedule, { passive: true });
     preference.addEventListener("change", schedule);
-    schedule();
     return () => {
       cancelAnimationFrame(pending);
       resize.disconnect();
@@ -248,11 +277,20 @@ const years = [...new Set(englishPhotos.map(photo => photo.date.slice(0, 4)).fil
 const searchText = englishPhotos.map((photo, index) => {
   const translated = chinesePhotos[index];
   const place = photo.location;
+  const camera = photo.camera?.split(" · ")[0];
   return [
     photo.title, translated.title, place, translated.location, photo.date, photo.modelNickname,
-    photo.alt, translated.alt,
-    place.includes("Hefei University of Technology") ? "合工大 HFUT" : "",
-    place.includes("University of Minnesota") ? "明大 UMN" : "",
+    photo.alt, translated.alt, camera,
+    camera === "Canon PowerShot A400" ? "CCD" : "",
+    place.includes("Hefei University of Technology") ? "合工大 合肥工业大学 HFUT" : "",
+    place.includes("University of Minnesota") ? "明大 明尼苏达大学" : "",
+    translated.location.includes("明尼蘇達") ? "Minnesota 明州 明尼苏达" : "",
+    place.includes("Lake Superior") || photo.alt?.includes("Lake Superior") ? "苏必利尔湖 蘇必利爾湖 苏必略湖" : "",
+    place.includes("Wisconsin") ? "威斯康星" : "",
+    place.includes("Philadelphia") && photo.date === "2024-12-19" ? "UPenn Penn 賓大 宾大 费城" : "",
+    place.includes("Longwood Gardens") ? "长木花园" : "",
+    place.includes("Wenzhou") ? "温州" : "",
+    place.includes("Dalian") ? "大连" : "",
     /Nanjing|Nanking/.test(place) ? "Nanjing Nanking" : "",
     /Hangzhou|Hang Chow/.test(place) ? "Hangzhou Hang Chow" : "",
     /Quanzhou|Tsuan Chow/.test(place) ? "Quanzhou Tsuan Chow" : "",
@@ -331,7 +369,8 @@ export function EditorialPhotography({ preview = false, locale = "en" }: { previ
   const words = query.trim().split(/\s+/).filter(Boolean);
   const year = words.find(word => years.includes(word));
   const otherWords = words.filter(word => word !== year);
-  const terms = otherWords.map(word => word.toLowerCase());
+  // A literal substring search for UMN also finds “autumn” and “column”.
+  const terms = otherWords.map(word => word.toLowerCase()).map(word => word === "umn" ? "university of minnesota" : word);
   const acrossYears = photographs
     .map((_, index) => index)
     .filter(index => terms.every(term => searchText[index].includes(term)));
@@ -346,14 +385,19 @@ export function EditorialPhotography({ preview = false, locale = "en" }: { previ
   const reelIndexes = categoryIndexes.slice(0, preview ? 5 : undefined);
   const selectedPhoto = selectedIndex === null ? null : photographs[selectedIndex];
 
-  const openPhoto = (index: number, trigger: HTMLButtonElement, animate: boolean) => {
+  const openPhoto = useCallback((index: number, trigger: HTMLButtonElement, animate: boolean) => {
     const box = trigger.getBoundingClientRect();
     setOrigin(animate ? `${100 * (box.left + box.width / 2) / innerWidth}% ${100 * (box.top + box.height / 2) / innerHeight}%` : "");
     openingTrigger.current = trigger;
     setAnimatePhoto(false);
     setSelectedIndex(index);
     setLightboxOpen(true);
-  };
+  }, [setLightboxOpen]);
+
+  const selectPhoto = useCallback((index: number, animate: boolean) => {
+    setAnimatePhoto(animate);
+    setSelectedIndex(index);
+  }, []);
 
   function moveLightbox(direction: -1 | 1, animate = false) {
     setAnimatePhoto(animate);
@@ -386,8 +430,8 @@ export function EditorialPhotography({ preview = false, locale = "en" }: { previ
         </div>
         {!preview && <div className="work-search">
           <Search size={17} aria-hidden="true" />
-          <input type="search" ref={search} value={query} placeholder={t(locale,"Title, place or year")}
-            aria-label={t(locale,"Search photographs by title, place or year")}
+          <input type="search" ref={search} value={query} placeholder={t(locale,"Title, place, year or camera")}
+            aria-label={t(locale,"Search photographs by title, place, year or camera")}
             onChange={event => filterPhotos(activeCategory, event.target.value)} />
           {query && <button type="button" aria-label={t(locale,"Clear search")}
             onClick={() => { filterPhotos(activeCategory, ""); search.current?.focus({ preventScroll: true }); }}>
@@ -451,15 +495,8 @@ export function EditorialPhotography({ preview = false, locale = "en" }: { previ
               <button type="button" onClick={event => moveLightbox(-1, event.detail > 0)}
                 aria-label={t(locale,"View previous photograph")}><ChevronLeft size={20} /></button>
               <div className="lightbox-strip" ref={strip} role="group" aria-label={t(locale,"Filmstrip view")}>
-                {reelIndexes.map(index => {
-                  const photo = photographs[index];
-                  const active = selectedIndex === index;
-                  return <button type="button" key={photo.image} tabIndex={active ? 0 : -1}
-                    aria-label={photo.title} aria-current={active || undefined}
-                    onClick={event => { setAnimatePhoto(event.detail > 0); setSelectedIndex(index); }}>
-                    <Image src={photo.thumbnail} alt="" width={76} height={54} draggable={false} />
-                  </button>;
-                })}
+                {reelIndexes.map(index => <LightboxThumbnail key={photographs[index].image}
+                  photo={photographs[index]} index={index} active={selectedIndex === index} onSelect={selectPhoto} />)}
               </div>
               <button type="button" onClick={event => moveLightbox(1, event.detail > 0)}
                 aria-label={t(locale,"View next photograph")}><ChevronRight size={20} /></button>
