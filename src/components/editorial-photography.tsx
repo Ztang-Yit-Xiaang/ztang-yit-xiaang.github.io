@@ -310,6 +310,7 @@ const searchText = englishPhotos.map((photo, index) => {
     place.includes("Wisconsin") ? "威斯康星" : "",
     place.includes("Philadelphia") && photo.date === "2024-12-19" ? "UPenn Penn 賓大 宾大 费城" : "",
     place.includes("Longwood Gardens") ? "长木花园" : "",
+    place.includes("Yunnan") ? "云南" : "",
     /Wenzhou|Rui’an|Xiwān/.test(place) ? "Wenzhou 溫州 温州" : "",
     place.includes("Rui’an") ? "Ruian 瑞安" : "",
     place.includes("Mayu") && day === "2024-01-28" ? "Lantern Festival 馬嶼燈會 马屿灯会" : "",
