@@ -278,16 +278,32 @@ function matchesCategory(photo: PhotographyItem, category: string) {
 const englishPhotos = getResumeData("en").photography;
 const chinesePhotos = getResumeData("zh-Hant").photography;
 const years = [...new Set(englishPhotos.map(photo => photo.date.slice(0, 4)).filter(Boolean))].sort();
+// Place a month-only or year-only caption after the dated work in that period.
+const sortDates = englishPhotos.map(({ date }) => date + "9999-99-99".slice(date.length));
 const searchText = englishPhotos.map((photo, index) => {
   const translated = chinesePhotos[index];
   const place = photo.location;
+  const day = photo.date;
+  const subject = [photo.title, photo.alt, translated.title, translated.alt].join(" ");
+  const campus = photo.universityYears;
+  const degreeCeremony = campus && day === "2023-06-15";
   const camera = photo.camera?.split(" · ")[0];
   return [
     photo.title, translated.title, place, translated.location, photo.date, photo.modelNickname,
-    photo.alt, translated.alt, camera,
+    photo.alt, translated.alt, camera, photo.titleSource, translated.titleSource,
+    photo.titleSource ? "Poetry 詩詞 诗词 題名出處 题名出处" : "",
+    degreeCeremony || /graduat|commencement|mortarboard|學位|畢業/i.test(subject) ||
+      (campus && ["2022-06-08", "2023-06-06", "2023-06-10"].includes(day)) ? "Graduation 畢業 毕业" : "",
+    degreeCeremony ? "Degree ceremony Commencement 學位授予 学位授予 畢業典禮 毕业典礼" : "",
+    /library|圖書館/i.test(subject) || (campus && day === "2021-09-20") ? "Library 圖書館 图书馆" : "",
+    /hanfu|漢服/i.test(subject) || (photo.artPortrait && day === "2022-05-19") ? "Hanfu 漢服 汉服" : "",
+    campus && ["2021-09-21", "2022-09-09"].includes(day) ? "Mid-Autumn Mid Autumn 中秋" : "",
+    campus && ["2020-10-29", "2022-10-20"].includes(day) ? "Sports Day Track Meet 運動會 运动会" : "",
+    campus && day === "2020-10-06" ? "Anniversary 校慶 校庆" : "",
     photo.adjustments ? "XMP 修圖記錄 修图记录 調色紀錄 调色记录" : "",
     camera === "Canon PowerShot A400" ? "CCD" : "",
-    place.includes("Hefei University of Technology") ? "合工大 合肥工业大学 HFUT" : "",
+    place.includes("Hefei University of Technology") || /合肥工業大學|合工大/.test(subject)
+      ? "Hefei University of Technology 合工大 合肥工业大学 合肥工業大學 HFUT" : "",
     place.includes("University of Minnesota") ? "明大 明尼苏达大学" : "",
     translated.location.includes("明尼蘇達") ? "Minnesota 明州 明尼苏达" : "",
     place.includes("Lake Superior") || photo.alt?.includes("Lake Superior") ? "苏必利尔湖 蘇必利爾湖 苏必略湖" : "",
@@ -301,6 +317,9 @@ const searchText = englishPhotos.map((photo, index) => {
     /Hangzhou|Hang Chow/.test(place) ? "Hangzhou Hang Chow" : "",
     /Quanzhou|Tsuan Chow/.test(place) ? "Quanzhou Tsuan Chow" : "",
     /Beijing|Peking/.test(place) ? "Beijing Peking" : "",
+    place.includes("Forbidden City") ? "故宮 故宫 紫禁城" : "",
+    place.includes("Summer Palace") ? "頤和園 颐和园" : "",
+    place.includes("Great Wall") ? "長城 长城" : "",
     place.includes("Seattle") ? "西雅图" : "",
     /Sichuan–Tibet|Lhasa/.test(place) ? "川藏線 川藏线 318" : "",
     place.includes("Lhasa") ? "拉萨 Tibet 西藏" : "",
@@ -392,7 +411,10 @@ export function EditorialPhotography({ preview = false, locale = "en" }: { previ
   const matchingIndexes = year ? acrossYears.filter(index => photographs[index].date.startsWith(year)) : acrossYears;
   const filteredIndexes = matchingIndexes.filter(index => matchesCategory(photographs[index], activeCategory));
 
-  const categoryIndexes = activeCategory === "all" && filteredIndexes.includes(featuredIndex)
+  // Keep the curated order within a day, including photographs from the same burst.
+  if (year) filteredIndexes.sort((a, b) => sortDates[a].localeCompare(sortDates[b]));
+
+  const categoryIndexes = !year && activeCategory === "all" && filteredIndexes.includes(featuredIndex)
     ? [featuredIndex, ...filteredIndexes.filter(index => index !== featuredIndex)] : filteredIndexes;
   const reelIndexes = categoryIndexes.slice(0, preview ? 5 : undefined);
   const selectedPhoto = selectedIndex === null ? null : photographs[selectedIndex];
