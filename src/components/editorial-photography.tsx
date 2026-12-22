@@ -291,6 +291,7 @@ const searchText = englishPhotos.map((photo, index) => {
   return [
     photo.title, translated.title, place, translated.location, photo.date, photo.modelNickname,
     photo.alt, translated.alt, camera, photo.titleSource, translated.titleSource,
+    translated.titleSource?.includes("張岱") ? "张岱 湖心亭看雪" : "",
     photo.titleSource ? "Poetry 詩詞 诗词 題名出處 题名出处" : "",
     degreeCeremony || /graduat|commencement|mortarboard|學位|畢業/i.test(subject) ||
       (campus && ["2022-06-08", "2023-06-06", "2023-06-10"].includes(day)) ? "Graduation 畢業 毕业" : "",
@@ -306,7 +307,10 @@ const searchText = englishPhotos.map((photo, index) => {
       ? "Hefei University of Technology 合工大 合肥工业大学 合肥工業大學 HFUT" : "",
     place.includes("University of Minnesota") ? "明大 明尼苏达大学" : "",
     translated.location.includes("明尼蘇達") ? "Minnesota 明州 明尼苏达" : "",
-    place.includes("Lake Superior") || photo.alt?.includes("Lake Superior") ? "苏必利尔湖 蘇必利爾湖 苏必略湖" : "",
+    /Lake Superior|^Duluth,/.test(place) || photo.alt?.includes("Lake Superior") ? "Lake Superior 蘇必略湖 苏必利尔湖 蘇必利爾湖 苏必略湖" : "",
+    /Duluth|杜魯斯/.test(subject) || place.includes("Duluth") ? "Duluth 杜魯斯 杜鲁斯 德盧斯 德卢斯" : "",
+    place.includes("Gooseberry Falls") ? "鹅莓瀑布" : "",
+    /lighthouse|燈塔/i.test(subject) || place.includes("Lighthouse") ? "Lighthouse 燈塔 灯塔" : "",
     place.includes("Wisconsin") ? "威斯康星" : "",
     place.includes("Philadelphia") && photo.date === "2024-12-19" ? "UPenn Penn 賓大 宾大 费城" : "",
     place.includes("Longwood Gardens") ? "长木花园" : "",
