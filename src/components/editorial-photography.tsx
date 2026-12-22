@@ -258,7 +258,9 @@ const searchText = englishPhotos.map((photo, index) => {
     /Quanzhou|Tsuan Chow/.test(place) ? "Quanzhou Tsuan Chow" : "",
     /Beijing|Peking/.test(place) ? "Beijing Peking" : "",
     place.includes("Seattle") ? "西雅图" : "",
-    place.includes("Sichuan–Tibet") ? "川藏线 318" : "",
+    /Sichuan–Tibet|Lhasa/.test(place) ? "川藏線 川藏线 318" : "",
+    place.includes("Lhasa") ? "拉萨 Tibet 西藏" : "",
+    place.includes("Potala Palace") ? "布达拉宫" : "",
     /Southwestern United States|Monument Valley|Zion National Park|Horseshoe Bend|Grand Canyon/.test(place) ? "美西大環線 美西大环线" : "",
   ].join(" ").toLowerCase();
 });
