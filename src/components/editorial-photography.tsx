@@ -319,6 +319,7 @@ const searchText = englishPhotos.map((photo, index) => {
     place.includes("Yunnan") ? "云南" : "",
     /Wenzhou|Rui’an|Xiwān/.test(place) ? "Wenzhou 溫州 温州" : "",
     place.includes("Rui’an") ? "Ruian 瑞安" : "",
+    place.includes("Yunhe") ? "Yunhe Rice Terraces 雲和梯田 云和梯田" : "",
     place.includes("Mayu") && day === "2024-01-28" ? "Lantern Festival 馬嶼燈會 马屿灯会" : "",
     place.includes("Longwan") && day === "2024-03-10" ? "Half Marathon 龍灣半馬 龙湾半马 龍灣半程馬拉松 龙湾半程马拉松" : "",
     place.includes("Dalian") ? "大连" : "",

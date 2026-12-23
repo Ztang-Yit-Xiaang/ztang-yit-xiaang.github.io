@@ -3437,6 +3437,7 @@
   height: 100%; width: 100%; text-align: left; border-radius: 5px;
   background: var(--wash); color: #fffdf7;
 }
+.contact-sheet .photo-gallery-card { content-visibility: auto; }
 .photo-reel .photo-gallery-card { aspect-ratio: 4 / 5; }
 .photo-reel [data-wide] .photo-gallery-card { aspect-ratio: 16 / 9; }
 .contact-sheet .photo-reel-item[data-wide="3:2"],
