@@ -317,6 +317,7 @@ const searchText = englishPhotos.map((photo, index) => {
     place.includes("Philadelphia") && photo.date === "2024-12-19" ? "UPenn Penn 賓大 宾大 费城" : "",
     place.includes("Longwood Gardens") ? "长木花园" : "",
     place.includes("Yunnan") ? "云南" : "",
+    place.includes("Jade Dragon Snow Mountain") ? "玉龙雪山 Yulong 滇西北" : "",
     /Wenzhou|Rui’an|Xiwān/.test(place) ? "Wenzhou 溫州 温州" : "",
     place.includes("Rui’an") ? "Ruian 瑞安" : "",
     place.includes("Yunhe") ? "Yunhe Rice Terraces 雲和梯田 云和梯田" : "",
